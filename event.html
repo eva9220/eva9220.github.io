@@ -106,10 +106,15 @@ function render(){var h="";
   '<div class="row"><button class="b g" id="q_ok">登記</button><span class="msg" id="q_msg">'+(ui.msg||"")+'</span></div></div>';
  // 名單
  var R=D.rows.map(function(r,i){return[r,i]}).sort(function(a,b){return(a[0].st==="取消")-(b[0].st==="取消")||(a[0].sess<b[0].sess?-1:a[0].sess>b[0].sess?1:a[1]-b[1])});
- h+='<div class="card"><h3>👪 報名名單 <small>'+D.rows.length+' 筆</small></h3>'+(R.length?R.map(function(x,k){var r=x[0],i=x[1],ag=ageAt(r.b,cur.date);return'<div class="it"><div class="t"><b>'+(k+1)+'. '+E(r.p||"（未填）")+'</b>'+(r.c?'<span>・'+E(r.c)+(ag?'（活動當天 '+E(ag)+'）':'')+'</span>':'')+(cur.sess.length>1?'<span class="tag">'+E(r.sess)+'</span>':'')+(r.st==="取消"?'<span class="tag r">取消</span>':r.st==="已報到"?'<span class="tag">✓ 已報到</span>':'')+'</div>'+
+ h+='<div class="card"><h3>👪 報名名單 <small>'+D.rows.length+' 筆</small></h3>'+(R.length?R.map(function(x,k){var r=x[0],i=x[1],ag=ageAt(r.b,cur.date);if(ui.ed===i)return edF(r,i,k);return'<div class="it"><div class="t"><b>'+(k+1)+'. '+E(r.p||"（未填）")+'</b>'+(r.c?'<span>・'+E(r.c)+(ag?'（活動當天 '+E(ag)+'）':'')+'</span>':'')+(cur.sess.length>1?'<span class="tag">'+E(r.sess)+'</span>':'')+(r.st==="取消"?'<span class="tag r">取消</span>':r.st==="已報到"?'<span class="tag">✓ 已報到</span>':'')+'</div>'+
   '<small>'+(r.ph?'📞 <a class="tel" href="tel:'+E(String(r.ph).replace(/[^\d+]/g,""))+'">'+E(r.ph)+'</a>　':'')+'大人 '+E(r.ad||0)+'・小孩 '+E(r.ch||0)+(r.al?'　<span style="color:var(--bad)">⚠️ '+E(r.al)+'</span>':'')+(r.n?'　'+E(r.n):'')+'</small>'+
-  '<div class="ops"><select data-st="'+i+'">'+ST.map(function(s){return'<option'+(s===r.st?' selected':'')+'>'+s+'</option>'}).join("")+'</select>'+(cur.sess.length>1?'<select data-ss="'+i+'">'+sessOpts(r.sess)+'</select>':'')+'<button class="b" data-cp="'+i+'">📋 複製提醒訊息</button><button class="b" data-del="'+i+'">刪除</button></div></div>'}).join(""):'<p class="hint">還沒有人報名，用上面的「快速登記」新增。</p>')+'</div>';
+  '<div class="ops"><select data-st="'+i+'">'+ST.map(function(s){return'<option'+(s===r.st?' selected':'')+'>'+s+'</option>'}).join("")+'</select>'+(cur.sess.length>1?'<select data-ss="'+i+'">'+sessOpts(r.sess)+'</select>':'')+'<button class="b" data-edit="'+i+'">✏️ 編輯</button><button class="b" data-cp="'+i+'">📋 複製提醒訊息</button><button class="b" data-del="'+i+'">刪除</button></div></div>'}).join(""):'<p class="hint">還沒有人報名，用上面的「快速登記」新增。</p>')+'</div>';
  $("app").innerHTML=h;prt()}
+// 編輯一筆報名
+function edF(r,i,k){return'<div class="it" style="background:#fbf8f1;border-radius:12px;padding:10px"><b>'+(k+1)+'. 編輯報名</b><div class="g2" style="margin-top:6px">'+(cur.sess.length>1?'<label class="full">場次<select id="e_s">'+sessOpts(r.sess)+'</select></label>':'')+
+ '<label>家長姓名<input id="e_p" value="'+E(r.p)+'"></label><label>聯絡電話<input id="e_ph" type="tel" inputmode="tel" value="'+E(r.ph)+'"></label><label>孩子姓名<input id="e_c" value="'+E(r.c)+'"></label><label>孩子出生日<input id="e_b" type="date" value="'+E(r.b)+'"></label>'+
+ '<label>大人人數<input id="e_ad" type="number" inputmode="numeric" min="0" value="'+E(r.ad)+'"></label><label>小孩人數<input id="e_ch" type="number" inputmode="numeric" min="0" value="'+E(r.ch)+'"></label>'+
+ '<label class="full">過敏／特殊需求<input id="e_al" value="'+E(r.al)+'"></label><label class="full">備註<input id="e_n" value="'+E(r.n)+'"></label></div><div class="row"><button class="b g" data-eok="'+i+'">儲存</button><button class="b" data-eno="1">取消</button></div></div>'}
 function msgOf(r){return(r.p||"家長")+"您好：\n提醒您報名了初晴之森托嬰中心「"+cur.name+"」\n📅 "+dLabel(cur.date)+" "+(r.sess||cur.sess[0]||"")+"\n📍 "+(cur.place||"")+(cur.note?"\n"+cur.note:"")+"\n期待與您和"+(r.c||"寶寶")+"見面！如需取消或更改請回覆告知，謝謝 😊"}
 // 簽到表：每個場次一頁，名單後面補空白列
 function prt(){var h="";cur.sess.forEach(function(s){var R=D.rows.filter(function(r){return r.sess===s&&r.st!=="取消"}),n=Math.max(R.length+4,12),rows="";
@@ -135,6 +140,11 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
   var dup=D.rows.filter(function(r){return r.st!=="取消"&&((ph&&r.ph===ph)||(p&&r.p===p))})[0];if(dup&&!confirm((p||ph)+" 已經報名過了，還要再登記一次嗎？"))return;
   var r={id:uid(),sess:s,p:p,ph:ph,c:$("q_c").value.trim(),b:$("q_b").value,ad:+$("q_ad").value||0,ch:+$("q_ch").value||0,al:$("q_al").value.trim(),n:$("q_n").value.trim(),st:"已登記",at:new Date().toISOString().slice(0,10)};
   D.rows.push(r);saveD();ui.sess=s;ui.msg="✓ 已登記 "+(p||ph)+"（"+s+"，第 "+live().filter(function(x){return x.sess===s}).length+" 組）";render();var f=$("q_p");if(f)f.focus();return}
+ if(t.dataset.edit!=null){ui.ed=+t.dataset.edit;render();var f0=$("e_p");if(f0)f0.focus();return}
+ if(t.dataset.eno!=null){ui.ed=null;render();return}
+ if(t.dataset.eok!=null){var r3=D.rows[+t.dataset.eok];if(!r3)return;var np=$("e_p").value.trim(),nph=$("e_ph").value.trim();if(!np&&!nph){alert("請至少填家長姓名或電話");return}
+  r3.p=np;r3.ph=nph;r3.c=$("e_c").value.trim();r3.b=$("e_b").value;r3.ad=+$("e_ad").value||0;r3.ch=+$("e_ch").value||0;r3.al=$("e_al").value.trim();r3.n=$("e_n").value.trim();if($("e_s"))r3.sess=$("e_s").value;
+  ui.ed=null;saveD();ui.msg="✓ 已更新 "+(np||nph)+" 的報名資料";render();return}
  if(t.dataset.cp!=null){var txt=msgOf(D.rows[+t.dataset.cp]);var ok=function(){t.textContent="✓ 已複製";setTimeout(function(){t.textContent="📋 複製提醒訊息"},1500)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){prompt("請複製這段訊息",txt)});else prompt("請複製這段訊息",txt);return}
  if(t.dataset.del!=null){var r2=D.rows[+t.dataset.del];if(!confirm("刪除 "+(r2.p||r2.ph)+" 的報名？（只是不來的話，建議把狀態改成「取消」）"))return;D.rows.splice(+t.dataset.del,1);saveD();render();return}});
