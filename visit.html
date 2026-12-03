@@ -127,6 +127,8 @@ td .ymd input[type=checkbox]:checked:after{content:"✓";position:absolute;left:
 
 /* 電腦畫面：表格撐寬，字不會被擋住（列印仍是 A4） */
 @media screen and (min-width:821px){.sheet{width:min(1240px,100%)!important;min-height:0!important}.sheet .body{flex:1 0 auto!important}.wrap{overflow-x:visible}}
+
+td .lnx{display:flex;align-items:center;gap:1mm;padding:0 2mm;font-size:8pt;color:#8a9284}td .lnx input.f{min-height:0;height:auto;font-size:10pt;padding:0 1mm;border-bottom:1px dotted #b9c2b2}
 </style>
 </head>
 <body>
@@ -153,7 +155,7 @@ function cb(i,f,t){return '<label><input type="checkbox" data-i="'+i+'" data-f="
 function render(){var ym=mo.value.split("-"),pages=Math.ceil(D.rows.length/PER),h="",chg=false;D.rows.forEach(function(r,i){if(auto(i))chg=true});if(chg)save();
 for(var pg=0;pg<pages;pg++){var r="";for(var j=0;j<PER;j++){var i=pg*PER+j;
 var R0=D.rows[i];if(R0.n2){R0.n1=((R0.n1||"")+" "+R0.n2).trim();delete R0.n2}var z=j%2?' class="z"':'',L=function(t){return'<span class="lb">'+t+'</span>'};
-r+='<tr'+(j%2?' class="z a"':' class="a"')+'><td class="n" rowspan="2">'+(i+1)+'</td><td>'+L("家長姓名")+ti(i,"p","f")+'</td><td>'+L("聯絡電話")+ti(i,"ph","f",1)+'</td><td>'+L("參觀日期／時間")+'<div class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日 '+ti(i,"vt","tm")+'</div></td><td>'+L("孩子姓名")+ti(i,"c","f")+'</td><td>'+L("出生日／預產期")+'<div class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日 '+cb(i,"due","預產期")+'</div></td></tr>'+
+r+='<tr'+(j%2?' class="z a"':' class="a"')+'><td class="n" rowspan="2">'+(i+1)+'</td><td>'+L("家長姓名")+ti(i,"p","f")+'</td><td>'+L("聯絡電話／LINE")+ti(i,"ph","f",1)+'<div class="lnx">LINE '+ti(i,"ln","f")+'</div>'+'</td><td>'+L("參觀日期／時間")+'<div class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日 '+ti(i,"vt","tm")+'</div></td><td>'+L("孩子姓名")+ti(i,"c","f")+'</td><td>'+L("出生日／預產期")+'<div class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日 '+cb(i,"due","預產期")+'</div></td></tr>'+
 '<tr'+(j%2?' class="z b"':' class="b"')+'><td>'+L("預計就讀日期")+'<div class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</div></td><td>'+L("班別")+'<div class="cls">'+cb(i,"k1","嫩芽")+cb(i,"k2","花曦")+cb(i,"k3","晴空")+'</div></td><td>'+L("年紀")+(agHtml(i,1)||ti(i,"ag","f"))+'</td><td>'+L("目前有無入托")+'<div class="cls">'+cb(i,"t1","有")+cb(i,"t2","無")+'</div></td><td>'+L("備註（家長參觀感受）")+ti(i,"n1","f")+'</td></tr>'}
 h+='<div class="sheet"><div class="hd"><div class="org"><small>臺南市私立</small><h1>初晴之森托嬰中心</h1></div><div class="pill">家長預約登記表</div><div class="meta"><b>'+ym[0]+'</b>年<b>'+(+ym[1])+'</b>月　第<b>'+(pg+1)+'</b>頁</div>'+WAVE+'</div><div class="body"><table>'+COLS+'<tbody>'+r+'</tbody></table></div></div>'}
 $("wrap").innerHTML=h+cardsHtml();fitTxt();months();$("del").style.display=pages>1?"":"none"}
@@ -161,7 +163,7 @@ $("wrap").innerHTML=h+cardsHtml();fitTxt();months();$("del").style.display=pages
 // 手機畫面：每位家長一張卡片（列印時仍用 A4 表格）
 function cardsHtml(){var out="",n=0;D.rows.forEach(function(r,i){if(!r||!(r.p||r.ph||r.c||r.n1))return;n++;
  out+='<div class="vc"><div class="vh"><b>第 '+(i+1)+' 位</b><span>第 '+(Math.floor(i/PER)+1)+' 頁</span></div><div class="vg">'+
- '<label>家長姓名'+ti(i,"p","t")+'</label><label>聯絡電話'+ti(i,"ph","t",1)+'</label>'+
+ '<label>家長姓名'+ti(i,"p","t")+'</label><label>聯絡電話'+ti(i,"ph","t",1)+'</label><label>LINE 名稱'+ti(i,"ln","t")+'</label>'+
  '<label>參觀日期／時間<span class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日'+ti(i,"vt","tm")+'</span></label><label>孩子姓名'+ti(i,"c","t")+'</label>'+
  '<label>出生日／預產期<span class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日</span>'+cb(i,"due","預產期")+'</label><label>預計就讀日期<span class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</span></label>'+
  '<label>年紀'+(agHtml(i)||ti(i,"ag","t"))+'</label><label>目前有無入托<span class="ck3">'+cb(i,"t1","有")+cb(i,"t2","無")+'</span></label>'+
@@ -211,7 +213,7 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
 // ===== 快速登記：接電話時填這裡，自動填進對應月份的下一個空白列 =====
 (function(){var q=document.createElement("div");q.className="qk";
  var td=function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
- q.innerHTML='<h3>⚡ 快速登記</h3><div class="g2"><label>家長姓名<input id="q_p"></label><label>聯絡電話<input id="q_ph" type="tel" inputmode="tel"></label><label>參觀日期<input id="q_v" type="date"></label><label>參觀時間<input id="q_vt" type="time" step="900"></label><label>孩子姓名<input id="q_c"></label><label>出生日／預產期<input id="q_b" type="date"></label><label class="ck2"><input id="q_due" type="checkbox"> 這是預產期</label><label>預計就讀<input id="q_e" type="date"></label><label>今天年紀（自動算）<input id="q_ag" placeholder="填出生日會自動算"></label></div>'+
+ q.innerHTML='<h3>⚡ 快速登記</h3><div class="g2"><label>家長姓名<input id="q_p"></label><label>聯絡電話<input id="q_ph" type="tel" inputmode="tel"></label><label>LINE 名稱<input id="q_ln"></label><span></span><label>參觀日期<input id="q_v" type="date"></label><label>參觀時間<input id="q_vt" type="time" step="900"></label><label>孩子姓名<input id="q_c"></label><label>出生日／預產期<input id="q_b" type="date"></label><label class="ck2"><input id="q_due" type="checkbox"> 這是預產期</label><label>預計就讀<input id="q_e" type="date"></label><label>今天年紀（自動算）<input id="q_ag" placeholder="填出生日會自動算"></label></div>'+
   '<div class="rw"><span>班別</span><label class="chip"><input type="checkbox" id="q_k1">嫩芽班</label><label class="chip"><input type="checkbox" id="q_k2">花曦班</label><label class="chip"><input type="checkbox" id="q_k3">晴空班</label></div>'+
   '<div class="rw"><span>目前有無入托</span><label class="chip"><input type="radio" name="q_t" value="t1">有</label><label class="chip"><input type="radio" name="q_t" value="t2">無</label></div>'+
   '<label class="full">備註<input id="q_n"></label><div class="rw" style="margin-top:8px"><button type="button" id="q_ok">登記</button><span id="q_msg"></span></div>';
@@ -222,7 +224,7 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
  function roc(s){var a=(s||"").split("-");return a.length<3?["","",""]:[String(+a[0]-1911),String(+a[1]),String(+a[2])]}
  $("q_ok").onclick=function(){var p=$("q_p").value.trim(),ph=$("q_ph").value.trim(),c=$("q_c").value.trim();if(!p&&!ph){alert("請至少填家長姓名或電話");return}
   var v=$("q_v").value||td(),ym=v.slice(0,7),b=roc($("q_b").value),e=roc($("q_e").value),vv=roc(v),t=document.querySelector('input[name=q_t]:checked');
-  var row={p:p,ph:ph,vm:vv[1],vd:vv[2],vt:$("q_vt").value,c:c,by:b[0],bm:b[1],bd:b[2],due:$("q_due").checked,ey:e[0],em:e[1],ed:e[2],k1:$("q_k1").checked,k2:$("q_k2").checked,k3:$("q_k3").checked,ag:$("q_ag").value.trim(),n1:$("q_n").value.trim()};
+  var row={p:p,ph:ph,ln:$("q_ln").value.trim(),vm:vv[1],vd:vv[2],vt:$("q_vt").value,c:c,by:b[0],bm:b[1],bd:b[2],due:$("q_due").checked,ey:e[0],em:e[1],ed:e[2],k1:$("q_k1").checked,k2:$("q_k2").checked,k3:$("q_k3").checked,ag:$("q_ag").value.trim(),n1:$("q_n").value.trim()};
   if(t)row[t.value]=true;Object.keys(row).forEach(function(k){if(row[k]===""||row[k]===false)delete row[k]});
   var k="visit:"+ym,X=null;try{X=JSON.parse(KV.getItem(k)||"null")}catch(x){}if(!X||!X.rows)X={rows:[],who:""};
   var dup=X.rows.findIndex(function(r){return r&&((ph&&r.ph===ph)||(p&&r.p===p))&&r.vm===row.vm&&r.vd===row.vd});if(dup>-1&&!confirm((p||ph)+" 在 "+row.vm+"/"+row.vd+" 已經登記過了（第 "+(dup+1)+" 位），還要再登記一次嗎？"))return;
