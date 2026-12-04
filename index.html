@@ -1458,7 +1458,7 @@ a.tel{color:inherit}
 </style>
 </head>
 <body>
-<div class="bar"><a href="guide.html">← 入園指南</a><b>活動登記</b><span id="st"></span><button type="button" id="pr" class="g">🖨️ 列印簽到表</button></div>
+<div class="bar"><a href="guide.html">← 入園指南</a><b>活動登記</b><span id="st"></span><button type="button" id="prl">🖨️ 列印報名名單</button><button type="button" id="pr" class="g">🖨️ 列印簽到表</button></div>
 <main id="app"><p class="hint">載入中…</p></main>
 <div id="prt"></div>
 <script type="text/plain" data-app>
@@ -1535,6 +1535,16 @@ function vSync(r){var ym=cur.date.slice(0,7),X=vLoad(ym),i=-1;
  v.p=r.p;v.ph=r.ph;if(r.ln)v.ln=r.ln;if(r.c)v.c=r.c;if(r.b){v.by=b[0];v.bm=b[1];v.bd=b[2]}
  v.vm=String(+dd[1]);v.vd=String(+dd[2]);if(tm)v.vt=tm[0];v.ev=cur.id;var tag="🎈"+cur.name;if(String(v.n1||"").indexOf(tag)<0)v.n1=((v.n1||"")+" "+tag).trim();
  X.rows[i]=v;KV.setItem("visit:"+ym,JSON.stringify(X));r.vmk=ym;r.vi=i;return i}
+
+// 報名名單（列印用）：所有報名，依類別、場次排列，最上面是統計
+function prtList(){var ts=tyStat(live()),R=D.rows.slice().sort(function(a,b){return(a.st==="取消")-(b.st==="取消")||(TY.indexOf(tyOf(a))-TY.indexOf(tyOf(b)))||(a.sess<b.sess?-1:a.sess>b.sess?1:0)}),n=0;
+ var head='<div class="ps"><h1>初晴之森托嬰中心　'+E(cur.name)+'　報名名單</h1><p>'+E(cur.date.replace(/-/g,"/"))+'（'+(dt(cur.date)?WK[dt(cur.date).getDay()]:"")+'）　'+E(cur.sess.join("、"))+(cur.place?'　地點 '+E(cur.place):'')+'</p>'+
+  '<p style="text-align:left;font-size:11pt;margin:0 0 3mm">🎯 潛在客戶 <b>'+ts["潛在客戶"].n+'</b> 組（大人 '+ts["潛在客戶"].ad+'・小孩 '+ts["潛在客戶"].ch+'）　👩‍🏫 老師家人 <b>'+ts["老師家人"].n+'</b> 組（大人 '+ts["老師家人"].ad+'・小孩 '+ts["老師家人"].ch+'）　合計 <b>'+live().length+'</b> 組'+(cur.sess.length>1?'<br>'+cur.sess.map(function(s){var k=stat(s);return E(s)+'：'+k.n+(cur.cap?'／'+cur.cap:'')+' 組'}).join("　"):'')+'　列印時間 '+new Date().toLocaleString("zh-TW",{hour12:false})+'</p>';
+ var rows=R.map(function(r){n++;var ag=ageAt(r.b,cur.date);return'<tr'+(r.st==="取消"?' style="color:#999;text-decoration:line-through"':'')+'><td class="c">'+n+'</td><td>'+(r.st==="取消"?"取消":tyOf(r))+'</td>'+(cur.sess.length>1?'<td>'+E(r.sess)+'</td>':'')+'<td>'+E(r.p)+'</td><td>'+E(r.ph)+(r.ln?'<br><small>LINE：'+E(r.ln)+'</small>':'')+'</td><td>'+E(r.c||"")+(ag?'<br><small>'+E(ag)+'</small>':'')+'</td><td class="c">'+E(r.ad||0)+'／'+E(r.ch||0)+'</td><td>'+E(r.al||"")+'</td><td>'+E(r.st)+'</td><td>'+E(r.n||"")+'</td></tr>'}).join("");
+ $("prt").innerHTML=head+'<table><tr><th style="width:6%">#</th><th style="width:10%">類別</th>'+(cur.sess.length>1?'<th style="width:10%">場次</th>':'')+'<th style="width:12%">家長姓名</th><th style="width:15%">電話／LINE</th><th style="width:13%">孩子／年齡</th><th style="width:8%">大人／小孩</th><th style="width:11%">過敏／特殊</th><th style="width:8%">狀態</th><th>備註</th></tr>'+(rows||'<tr><td colspan="10" class="c">目前沒有報名</td></tr>')+'</table></div>'}
+var PK="sign";
+// 在首頁框架裡列印會被切掉：改開單獨的活動登記頁再印
+function doPrint(kind){PK=kind;if(window.top!==window){try{flush();var u=new URL("event.html?print="+kind+"&ev="+cur.id,window.top.location.href).href;setTimeout(function(){window.top.location.href=u},300);return}catch(e){}}if(kind==="list")prtList();else prt();window.print();setTimeout(function(){PK="sign";prt()},500)}
 function msgOf(r){return(r.p||"家長")+"您好：\n提醒您報名了初晴之森托嬰中心「"+cur.name+"」\n📅 "+dLabel(cur.date)+" "+(r.sess||cur.sess[0]||"")+"\n📍 "+(cur.place||"")+(cur.note?"\n"+cur.note:"")+"\n期待與您和"+(r.c||"寶寶")+"見面！如需取消或更改請回覆告知，謝謝 😊"}
 // 簽到表：每個場次一頁，名單後面補空白列
 function prt(){var h="";cur.sess.forEach(function(s){var ALLR=D.rows.filter(function(r){return r.sess===s&&r.st!=="取消"}),tables="";
@@ -1552,7 +1562,8 @@ document.addEventListener("change",function(e){var t=e.target;
  if(t.dataset.st!=null){D.rows[+t.dataset.st].st=t.value;saveD();render();return}
  if(t.dataset.ss!=null){D.rows[+t.dataset.ss].sess=t.value;saveD();render();return}});
 document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
- if(t.id==="pr"){prt();window.print();return}
+ if(t.id==="pr"){doPrint("sign");return}
+ if(t.id==="prl"){doPrint("list");return}
  if(t.id==="setup"){ui.editSet=true;render();return}
  if(t.id==="setno"){ui.editSet=false;render();return}
  if(t.id==="setok"){var ss=$("s_sess").value.split(/\n/).map(function(x){return x.trim()}).filter(Boolean);if(!$("s_name").value.trim()||!$("s_date").value||!ss.length){alert("請填活動名稱、日期和至少一個場次");return}
@@ -1576,7 +1587,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){prompt("請複製這段訊息",txt)});else prompt("請複製這段訊息",txt);return}
  if(t.dataset.del!=null){var r2=D.rows[+t.dataset.del];if(!confirm("刪除 "+(r2.p||r2.ph)+" 的報名？（只是不來的話，建議把狀態改成「取消」）"))return;D.rows.splice(+t.dataset.del,1);saveD();render();return}});
 window.addEventListener("pagehide",flush);
-render();
+(function(){var Q=new URLSearchParams(location.search),e=Q.get("ev");if(e){var x=L.filter(function(v){return v.id===e})[0];if(x){cur=x;loadD()}}render();var pk=Q.get("print");if(pk)setTimeout(function(){doPrint(pk)},900)})();
 })();
 <\/script>
 <script type="module">parent.__startApp(window);<\/script>
