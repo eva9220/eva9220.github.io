@@ -110,7 +110,7 @@ function render(){var h="";
  // 名單
  var R=D.rows.map(function(r,i){return[r,i]}).sort(function(a,b){return(a[0].st==="取消")-(b[0].st==="取消")||(TY.indexOf(tyOf(a[0]))-TY.indexOf(tyOf(b[0])))||(a[0].sess<b[0].sess?-1:a[0].sess>b[0].sess?1:a[1]-b[1])});
  h+='<div class="card"><h3>👪 報名名單 <small>'+D.rows.length+' 筆</small></h3>'+(R.length?R.map(function(x,k){var r=x[0],i=x[1],ag=ageAt(r.b,cur.date);var hd="",ty=r.st==="取消"?"取消":tyOf(r);if(ty!==R._last){R._last=ty;hd='<div class="sec" style="font-weight:700;color:'+(ty==="老師家人"?'#b5576b':ty==="取消"?'#999':'#35607f')+';margin:10px 0 0;font-size:14px">'+(ty==="老師家人"?'👩‍🏫 老師家人':ty==="取消"?'已取消':'🎯 潛在客戶')+'</div>'}if(ui.ed===i)return hd+edF(r,i,k);return hd+'<div class="it"><div class="t"><b>'+(k+1)+'. '+E(r.p||"（未填）")+'</b>'+((r.c||ag)?'<span>・'+E(r.c||'寶寶')+(ag?'（活動當天 '+E(ag)+'）':'')+'</span>':'')+(!r.b&&r.st!=="取消"?'<span class="tag r">未填出生日</span>':'')+(cur.sess.length>1?'<span class="tag">'+E(r.sess)+'</span>':'')+(r.st==="取消"?'<span class="tag r">取消</span>':r.st==="已報到"?'<span class="tag">✓ 已報到</span>':'')+'</div>'+
-  '<small>'+(r.ph?'📞 <a class="tel" href="tel:'+E(String(r.ph).replace(/[^\d+]/g,""))+'">'+E(r.ph)+'</a>　':'')+(r.ln?'💬 LINE：'+E(r.ln)+'　':'')+(r.vmk?'🔗 參觀表 '+E(r.vmk.slice(5))+'月第'+(r.vi+1)+'位　':'')+'大人 '+E(r.ad||0)+'・小孩 '+E(r.ch||0)+(r.al?'　<span style="color:var(--bad)">⚠️ '+E(r.al)+'</span>':'')+(r.n?'　'+E(r.n):'')+'</small>'+
+  '<small>'+(r.ph?'📞 <a class="tel" href="tel:'+E(String(r.ph).replace(/[^\d+]/g,""))+'">'+E(r.ph)+'</a>　':'')+(r.ln?'💬 LINE：'+E(r.ln)+'　':'')+(r.vmk?'🔗 參觀表 '+E(r.vmk.slice(5))+'月第'+(r.vi+1)+'位　':'')+(function(){var o=vOther(r);return o.length?'<span class="tag">📝 另有參觀 '+E(o.join("、"))+'</span>　':''})()+'大人 '+E(r.ad||0)+'・小孩 '+E(r.ch||0)+(r.al?'　<span style="color:var(--bad)">⚠️ '+E(r.al)+'</span>':'')+(r.n?'　'+E(r.n):'')+'</small>'+
   '<div class="ops"><select data-st="'+i+'">'+ST.map(function(s){return'<option'+(s===r.st?' selected':'')+'>'+s+'</option>'}).join("")+'</select>'+(cur.sess.length>1?'<select data-ss="'+i+'">'+sessOpts(r.sess)+'</select>':'')+'<button class="b" data-edit="'+i+'">✏️ 編輯</button><button class="b" data-cp="'+i+'">📋 複製提醒訊息</button><button class="b" data-del="'+i+'">刪除</button></div></div>'}).join(""):'<p class="hint">還沒有人報名，用上面的「快速登記」新增。</p>')+'</div>';
  $("app").innerHTML=h;prt()}
 // 編輯一筆報名
@@ -125,12 +125,15 @@ function vMonths(){var out=[],d=new Date();for(var k=-6;k<=6;k++){var x=new Date
 function vLoad(ym){var X=null;try{X=JSON.parse(KV.getItem("visit:"+ym)||"null")}catch(e){}if(!X||!X.rows)X={rows:[],who:""};return X}
 function digits(s){return String(s||"").replace(/\D/g,"")}
 function vFind(ph,p,ln){var best=null;vMonths().forEach(function(ym){var X=vLoad(ym);X.rows.forEach(function(r,i){if(!r)return;var hit=(ph&&digits(r.ph)&&digits(r.ph)===digits(ph))||(ln&&r.ln&&r.ln===ln)||(p&&r.p&&r.p===p&&!ph);if(hit)best={ym:ym,i:i,r:r}})});return best}
+// 找這位家長「另外」的參觀紀錄（不是這個活動寫的）
+function vOther(r){var out=[];vMonths().forEach(function(ym){vLoad(ym).rows.forEach(function(x){if(!x||x.ev===cur.id||!x.vm||!x.vd)return;if((r.ph&&digits(x.ph)&&digits(x.ph)===digits(r.ph))||(r.ln&&x.ln===r.ln)||(r.p&&x.p===r.p&&!r.ph))out.push(x.vm+"/"+x.vd+(x.vt?" "+x.vt:""))})});return out}
 function isoOf(r){if(!r.by||!r.bm||!r.bd)return"";var y=+r.by;if(y<1000)y+=1911;return y+"-"+pad(+r.bm)+"-"+pad(+r.bd)}
 function rocOf(iso){var a=String(iso||"").split("-");return a.length<3?["","",""]:[String(+a[0]-1911),String(+a[1]),String(+a[2])]}
 // 把一筆報名寫進參觀預約表（體驗日當月）；已經有同一位家長就更新那一列
 function vSync(r){var ym=cur.date.slice(0,7),X=vLoad(ym),i=-1;
  if(r.vmk===ym&&X.rows[r.vi]&&(X.rows[r.vi].ev===cur.id))i=r.vi;
- if(i<0)i=X.rows.findIndex(function(x){return x&&((r.ph&&digits(x.ph)===digits(r.ph))||(r.p&&x.p===r.p))});
+ // 只更新「這個活動」寫進去的那一列；同一位家長另外約的參觀（不同天）保留不動，活動另寫一列
+ if(i<0)i=X.rows.findIndex(function(x){return x&&x.ev===cur.id&&((r.ph&&digits(x.ph)===digits(r.ph))||(r.p&&x.p===r.p))});
  if(i<0){i=X.rows.findIndex(function(x){return!x||!Object.keys(x).some(function(f){return x[f]})});if(i<0){i=X.rows.length;for(var j=0;j<10;j++)X.rows.push({})}}
  var v=X.rows[i]||{},b=rocOf(r.b),dd=cur.date.split("-"),tm=(r.sess||"").match(/\d{1,2}:\d{2}/);
  v.p=r.p;v.ph=r.ph;if(r.ln)v.ln=r.ln;if(r.c)v.c=r.c;if(r.b){v.by=b[0];v.bm=b[1];v.bd=b[2]}
