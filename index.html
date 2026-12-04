@@ -1718,6 +1718,12 @@ td .lnx{display:flex;align-items:center;gap:1mm;padding:0 2mm;font-size:8pt;colo
 .evw{display:flex;flex-wrap:wrap;gap:3px;padding:0 2mm 1mm}.evb{display:inline-block;font-size:7.5pt;line-height:1.3;background:#fbe4e8;color:#a24a5c;border-radius:99px;padding:0 6px;white-space:nowrap}.evb.o{background:#e4ebe0;color:#57704f}.vc .evw{padding:2px 0 6px}.vc .evb{font-size:12px;padding:1px 8px}
 
 .qk #q_evs{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--ln)}.qk .evrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qk .evs{font-size:13px;color:#7a8473;display:inline-flex;align-items:center;gap:4px}.qk .evs input{width:3.2em!important;padding:3px 4px!important;font-size:14px!important}.qk .evrow select{width:auto;font-size:14px}
+
+/* 備註：多行自動換行 */
+td textarea.nt2{display:block;width:100%;min-height:9mm;border:0;resize:none;background:transparent;outline:0;font:inherit;font-size:11pt;line-height:1.3;color:var(--ink);padding:0 2mm;overflow:hidden}
+td textarea.nt2:focus{background:#fff8dc}
+.vg textarea.t2{font:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;width:100%;min-height:64px;resize:vertical;outline:0;line-height:1.5}
+@media print{td textarea.nt2{height:calc(100% - 3.6mm)!important;min-height:0;overflow:hidden}}
 </style>
 </head>
 <body>
@@ -1739,15 +1745,17 @@ var tm,dirty=false;function flush(){if(!dirty)return;clearTimeout(tm);dirty=fals
 function save(){$("st").textContent="儲存中…";dirty=true;clearTimeout(tm);tm=setTimeout(flush,400)}
 window.addEventListener("pagehide",flush);
 function E(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+// 多行文字（備註）：會自動換行，打多少都放得下
+function ta(i,f,c){return '<textarea class="'+(c||"")+'" data-i="'+i+'" data-f="'+f+'" rows="2">'+E(D.rows[i][f])+'</textarea>'}
 function ti(i,f,c,ph){return '<input class="'+(c||"")+'" data-i="'+i+'" data-f="'+f+'" value="'+E(D.rows[i][f])+'"'+(ph?' inputmode="numeric"':'')+'>'}
 function cb(i,f,t){return '<label><input type="checkbox" data-i="'+i+'" data-f="'+f+'"'+(D.rows[i][f]?" checked":"")+'>'+t+'</label>'}
 function render(){EVS=null;var ym=mo.value.split("-"),pages=Math.ceil(D.rows.length/PER),h="",chg=false;D.rows.forEach(function(r,i){if(auto(i))chg=true});if(chg)save();
 for(var pg=0;pg<pages;pg++){var r="";for(var j=0;j<PER;j++){var i=pg*PER+j;
 var R0=D.rows[i];if(R0.n2){R0.n1=((R0.n1||"")+" "+R0.n2).trim();delete R0.n2}var z=j%2?' class="z"':'',L=function(t){return'<span class="lb">'+t+'</span>'};
 r+='<tr'+(j%2?' class="z a"':' class="a"')+'><td class="n" rowspan="2">'+(i+1)+'</td><td>'+L("家長姓名")+ti(i,"p","f")+badges(i)+'</td><td>'+L("聯絡電話／LINE")+ti(i,"ph","f",1)+'<div class="lnx">LINE '+ti(i,"ln","f")+'</div>'+'</td><td>'+L("參觀日期／時間")+'<div class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日 '+ti(i,"vt","tm")+'</div></td><td>'+L("孩子姓名")+ti(i,"c","f")+'</td><td>'+L("出生日／預產期")+'<div class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日 '+cb(i,"due","預產期")+'</div></td></tr>'+
-'<tr'+(j%2?' class="z b"':' class="b"')+'><td>'+L("預計就讀日期")+'<div class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</div></td><td>'+L("班別")+'<div class="cls">'+cb(i,"k1","嫩芽")+cb(i,"k2","花曦")+cb(i,"k3","晴空")+'</div></td><td>'+L("年紀")+(agHtml(i,1)||ti(i,"ag","f"))+'</td><td>'+L("目前有無入托")+'<div class="cls">'+cb(i,"t1","有")+cb(i,"t2","無")+'</div></td><td>'+L("備註（家長參觀感受）")+ti(i,"n1","f")+'</td></tr>'}
+'<tr'+(j%2?' class="z b"':' class="b"')+'><td>'+L("預計就讀日期")+'<div class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</div></td><td>'+L("班別")+'<div class="cls">'+cb(i,"k1","嫩芽")+cb(i,"k2","花曦")+cb(i,"k3","晴空")+'</div></td><td>'+L("年紀")+(agHtml(i,1)||ti(i,"ag","f"))+'</td><td>'+L("目前有無入托")+'<div class="cls">'+cb(i,"t1","有")+cb(i,"t2","無")+'</div></td><td>'+L("備註（家長參觀感受）")+ta(i,"n1","nt2")+'</td></tr>'}
 h+='<div class="sheet"><div class="hd"><div class="org"><small>臺南市私立</small><h1>初晴之森托嬰中心</h1></div><div class="pill">家長預約登記表</div><div class="meta"><b>'+ym[0]+'</b>年<b>'+(+ym[1])+'</b>月　第<b>'+(pg+1)+'</b>頁</div>'+WAVE+'</div><div class="body"><table>'+COLS+'<tbody>'+r+'</tbody></table></div></div>'}
-$("wrap").innerHTML=h+cardsHtml();fitTxt();months();$("del").style.display=pages>1?"":"none"}
+$("wrap").innerHTML=h+cardsHtml();fitTxt();fitNote();months();$("del").style.display=pages>1?"":"none"}
 
 // 手機畫面：每位家長一張卡片（列印時仍用 A4 表格）
 function cardsHtml(){var out="",n=0;D.rows.forEach(function(r,i){if(!r||!(r.p||r.ph||r.c||r.n1))return;n++;
@@ -1757,7 +1765,7 @@ function cardsHtml(){var out="",n=0;D.rows.forEach(function(r,i){if(!r||!(r.p||r
  '<label>出生日／預產期<span class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日</span>'+cb(i,"due","預產期")+'</label><label>預計就讀日期<span class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</span></label>'+
  '<label>年紀'+(agHtml(i)||ti(i,"ag","t"))+'</label><label>目前有無入托<span class="ck3">'+cb(i,"t1","有")+cb(i,"t2","無")+'</span></label>'+
  '<label class="w2">班別<span class="ck3">'+cb(i,"k1","嫩芽班")+cb(i,"k2","花曦班")+cb(i,"k3","晴空班")+'</span></label>'+
- '<label class="w2">備註（家長參觀感受）'+ti(i,"n1","t")+'</label></div></div>'});
+ '<label class="w2">備註（家長參觀感受）'+ta(i,"n1","t2")+'</label></div></div>'});
  return'<div class="cards">'+(out||'<p class="hint">這個月還沒有登記資料，用上面的「快速登記」新增。</p>')+'</div>'}
 
 // ===== 年齡（依今天實際天數）與預計就讀時的月齡、班級 =====
@@ -1781,9 +1789,10 @@ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.cl
  var P=s.split(/[,，、]/).map(function(x){var m=x.trim().match(/^(\d+)\s*[-~～]\s*(\d+)$/);return m?[+m[1],+m[2]]:null});if(P.length!==3||P.some(function(x){return!x})){alert("格式不對，例如：0-11, 12-20, 21-36");return}
  P.forEach(function(x,k){CLS[k][1]=x[0];CLS[k][2]=x[1]});KV.setItem("visit:classes",JSON.stringify(CLS.map(function(c){return[c[0],c[1],c[2]]})));var any=false;D.rows.forEach(function(r,i){if(auto(i))any=true});if(any)save();render()});
 // 字太長時縮小，列印才不會被擋住
+function fitNote(pr){document.querySelectorAll('textarea.nt2,textarea.t2').forEach(function(x){x.style.fontSize='';x.style.height='';if(!pr){x.style.height=Math.max(x.scrollHeight,x.clientHeight)+'px';return}if(!x.closest('.sheet'))return;var px=parseFloat(getComputedStyle(x).fontSize);while(px>6.5&&x.scrollHeight>x.clientHeight+1){px-=.5;x.style.fontSize=px+'px'}})}
 function fitTxt(){var cx=(fitTxt.c=fitTxt.c||document.createElement("canvas")).getContext("2d");document.querySelectorAll(".sheet td input.f").forEach(function(x){x.style.fontSize="";var v=x.value||"";if(v.length<5)return;var cs=getComputedStyle(x),px=parseFloat(cs.fontSize),room=x.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(room<=0)return;
  while(px>7){cx.font=cs.fontWeight+" "+px+"px "+cs.fontFamily;if(cx.measureText(v).width<=room*.86)break;px-=.5}x.style.fontSize=px+"px"})}
-window.addEventListener("beforeprint",fitTxt);
+window.addEventListener("beforeprint",function(){fitTxt();fitNote(1)});window.addEventListener("afterprint",function(){fitNote()});document.addEventListener("input",function(e){if(e.target.matches&&e.target.matches("textarea.nt2,textarea.t2")){e.target.style.height="auto";e.target.style.height=e.target.scrollHeight+"px"}});
 
 // ===== 與活動登記連動：顯示這位家長的活動報名與另外的參觀 =====
 function dg(s){return String(s||"").replace(/\D/g,"")}
@@ -1817,7 +1826,7 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
  q.innerHTML='<h3>⚡ 快速登記</h3><div class="g2"><label>家長姓名<input id="q_p"></label><label>聯絡電話<input id="q_ph" type="tel" inputmode="tel"></label><label>LINE 名稱<input id="q_ln"></label><span></span><label>參觀日期<input id="q_v" type="date"></label><label>參觀時間<input id="q_vt" type="time" step="900"></label><label>孩子姓名<input id="q_c"></label><label>出生日／預產期<input id="q_b" type="date"></label><label class="ck2"><input id="q_due" type="checkbox"> 這是預產期</label><label>預計就讀<input id="q_e" type="date"></label><label>今天年紀（自動算）<input id="q_ag" placeholder="填出生日會自動算"></label></div>'+
   '<div class="rw"><span>班別</span><label class="chip"><input type="checkbox" id="q_k1">嫩芽班</label><label class="chip"><input type="checkbox" id="q_k2">花曦班</label><label class="chip"><input type="checkbox" id="q_k3">晴空班</label></div>'+
   '<div class="rw"><span>目前有無入托</span><label class="chip"><input type="radio" name="q_t" value="t1">有</label><label class="chip"><input type="radio" name="q_t" value="t2">無</label></div>'+
-  '<label class="full">備註<input id="q_n"></label><div id="q_evs"></div><div class="rw" style="margin-top:8px"><button type="button" id="q_ok">登記</button><span id="q_msg"></span></div>';
+  '<label class="full">備註<textarea id="q_n" rows="3" style="font:inherit;font-size:15px;border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;width:100%;resize:vertical"></textarea></label><div id="q_evs"></div><div class="rw" style="margin-top:8px"><button type="button" id="q_ok">登記</button><span id="q_msg"></span></div>';
  $("wrap").parentNode.insertBefore(q,$("wrap"));$("q_v").value=td();
  // 可同時報名的活動（今天以後的活動，從活動登記讀取）
  var EVL=[];try{EVL=(JSON.parse(KV.getItem("event:list")||"[]")||[]).filter(function(e){return e.date>=td()}).sort(function(a,b){return a.date<b.date?-1:1})}catch(x){}
@@ -1855,7 +1864,7 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
    var vr=clean(Object.assign({},base,{vm:String(+d[1]),vd:String(+d[2]),vt:tm?tm[0]:"",ev:id}));vr.n1=((base.n1||"")+" 🎈"+ev.name).trim();VX.rows[vi]=vr;KV.setItem(vk,JSON.stringify(VX));
    reg.vmk=eym;reg.vi=vi;ED.rows.push(reg);KV.setItem(ek,JSON.stringify(ED));
    msg.push(ev.name+"："+ss+" 第 "+(n+1)+" 組（參觀表 "+(+d[1])+"/"+(+d[2])+" 第 "+(vi+1)+" 位）");if(!goYm){goYm=eym;goI=vi}});
-  q.querySelectorAll("input").forEach(function(x){if(x.type==="checkbox"||x.type==="radio")x.checked=false;else if(x.dataset.evad||x.dataset.evch)x.value="1";else if(x.id!=="q_v"&&x.id!=="q_vt")x.value=""});$("q_dov").checked=true;
+  q.querySelectorAll("input").forEach(function(x){if(x.type==="checkbox"||x.type==="radio")x.checked=false;else if(x.dataset.evad||x.dataset.evch)x.value="1";else if(x.id!=="q_v"&&x.id!=="q_vt")x.value=""});$("q_dov").checked=true;$("q_n").value="";
   if(goYm){mo.value=goYm;load()}$("q_msg").textContent=(msg.some(function(m){return m.indexOf("已經報名過")<0})?"✓ 已登記　":"⚠️ ")+msg.join("；");
   var el=goI>-1&&document.querySelector('[data-i="'+goI+'"]');if(el)el.closest("tr,.vc").scrollIntoView({behavior:"smooth",block:"center"})};
 })();
