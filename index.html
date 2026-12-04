@@ -1736,7 +1736,7 @@ td textarea.nt2:focus{background:#fff8dc}
 .vg textarea.t2{font:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;width:100%;min-height:64px;resize:vertical;outline:0;line-height:1.5}
 @media print{td textarea.nt2{height:calc(100% - 3.6mm)!important;min-height:0;overflow:hidden}}
 
-.evb.add{border:1px dashed #c4513e;background:#fff3f0;color:#c4513e;cursor:pointer;font:inherit;font-size:7.5pt;white-space:normal;text-align:left}.vc .evb.add{font-size:12px}@media print{.evb.add{display:none}}
+.evb.add{border:1px dashed #a24a5c;background:#fff;color:#a24a5c;cursor:pointer;font:inherit;font-size:7.5pt;white-space:normal;text-align:left}.vc .evb.add{font-size:12px}@media print{.evb.add{display:none}}
 </style>
 </head>
 <body>
@@ -1812,20 +1812,26 @@ function dg(s){return String(s||"").replace(/\D/g,"")}
 function same(a,b){return (dg(a.ph)&&dg(a.ph)===dg(b.ph))||(a.ln&&a.ln===b.ln)||(a.p&&a.p===b.p&&!(dg(a.ph)&&dg(b.ph)))}
 var EVS=null,EVLIST=[];function evAll(){if(EVS)return EVS;EVS=[];var L=[];try{L=JSON.parse(KV.getItem("event:list")||"[]")}catch(e){}EVLIST=L;
  L.forEach(function(e){var X=null;try{X=JSON.parse(KV.getItem("event:"+e.id)||"null")}catch(x){}(X&&X.rows||[]).forEach(function(r){if(r.st!=="取消"&&(r.ty||"潛在客戶")==="潛在客戶")EVS.push({e:e,r:r})})});return EVS}
-function badges(i){var r=D.rows[i];if(!r||!(r.p||r.ph||r.ln))return"";var out=[];
- if(r.ev){var e=evAll().filter(function(x){return x.e.id===r.ev})[0];out.push('<span class="evb">🎈 '+(e?E(e.e.name.split(/\s+/).pop()):"活動")+'</span>');
-  // 同一位家長另外的參觀（同月）
-  D.rows.forEach(function(x,k){if(k!==i&&x&&!x.ev&&x.vm&&x.vd&&same(r,x))out.push('<span class="evb o">📝 另有參觀 '+E(x.vm+"/"+x.vd+(x.vt?" "+x.vt:""))+'</span>')})}
- else{var got={};evAll().forEach(function(x){if(same(r,x.r)){got[x.e.id]=1;var d=x.e.date.split("-");out.push('<span class="evb">🎈 也報名 '+(+d[1])+'/'+(+d[2])+' '+E(x.e.name.split(/\s+/).pop())+'</span>')}});
-  // 參觀日期剛好是活動日、但還沒報名活動：給一個按鈕直接加入報名
-  var y=mo.value.slice(0,4);EVLIST.forEach(function(e){var d=e.date.split("-");if(!got[e.id]&&d[0]===y&&String(+d[1])===String(+r.vm)&&String(+d[2])===String(+r.vd))out.push('<button type="button" class="evb add" data-evadd="'+i+'|'+e.id+'">⚠️ '+(+d[1])+'/'+(+d[2])+' 是'+E(e.name.split(/\s+/).pop())+'，尚未報名，按這裡加入</button>')})}
+function badges(i){var r=D.rows[i];if(!r||!(r.p||r.ph||r.ln))return"";var out=[],today=new Date(),td0=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");evAll();
+ var lab=function(e){var d=e.date.split("-");return(+d[1])+"/"+(+d[2])+" "+E(e.name.split(/\s+/).pop())};
+ // 每個活動同一種格式：已報名＝🎈 已報名 12/20 親子體驗日；還沒報名＝按鈕 🎈 報名 12/20 親子體驗日
+ EVLIST.forEach(function(e){var reg=r.ev===e.id||EVS.some(function(x){return x.e.id===e.id&&same(r,x.r)});
+  if(reg)out.push('<span class="evb">🎈 已報名 '+lab(e)+'</span>');else if(e.date>=td0)out.push('<button type="button" class="evb add" data-evadd="'+i+'|'+e.id+'">🎈 報名 '+lab(e)+'</button>')});
+ // 活動寫進來的那一列：提醒同一位家長另外的參觀
+ if(r.ev)D.rows.forEach(function(x,k){if(k!==i&&x&&!x.ev&&x.vm&&x.vd&&same(r,x))out.push('<span class="evb o">📝 另有參觀 '+E(x.vm+"/"+x.vd+(x.vt?" "+x.vt:""))+'</span>')});
  return out.length?'<div class="evw">'+out.join("")+'</div>':""}
 // 把參觀表這一列加入活動報名
 function evAdd(i,id){var r=D.rows[i],e=EVLIST.filter(function(x){return x.id===id})[0];if(!r||!e)return;flush();var ED=null;try{ED=JSON.parse(KV.getItem("event:"+id)||"null")}catch(x){}if(!ED||!ED.rows)ED={rows:[]};
- var y=+r.by;if(y&&y<1000)y+=1911;var b=(y&&r.bm&&r.bd)?y+"-"+String(r.bm).padStart(2,"0")+"-"+String(r.bd).padStart(2,"0"):"",ss=e.sess.filter(function(s){return r.vt&&s.indexOf(r.vt)===0})[0]||e.sess[0]||"";
- ED.rows.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sess:ss,p:r.p||"",ph:r.ph||"",ln:r.ln||"",c:r.c||"",b:b,ad:1,ch:1,al:"",n:r.n1||"",ty:"潛在客戶",st:"已登記",at:new Date().toISOString().slice(0,10),vmk:mo.value,vi:i});
- KV.setItem("event:"+id,JSON.stringify(ED));r.ev=id;var tag="🎈"+e.name;if(String(r.n1||"").indexOf(tag)<0)r.n1=((r.n1||"")+" "+tag).trim();if(!r.vt){var tm=ss.match(/\d{1,2}:\d{2}/);if(tm)r.vt=tm[0]}
- save();render();alert("已把 "+(r.p||r.ph)+" 加入「"+e.name+"」報名（"+ss+"，大人 1・小孩 1，可到活動登記修改人數）")}
+ var y=+r.by;if(y&&y<1000)y+=1911;var b=(y&&r.bm&&r.bd)?y+"-"+String(r.bm).padStart(2,"0")+"-"+String(r.bd).padStart(2,"0"):"",ss=e.sess.filter(function(s){return r.vt&&s.indexOf(r.vt)===0})[0]||e.sess[0]||"",tm=ss.match(/\d{1,2}:\d{2}/);
+ var ed=e.date.split("-"),sameDay=mo.value===e.date.slice(0,7)&&String(+r.vm)===String(+ed[1])&&String(+r.vd)===String(+ed[2]),tag="🎈"+e.name,vmk,vi;
+ if(sameDay){r.ev=id;if(String(r.n1||"").indexOf(tag)<0)r.n1=((r.n1||"")+" "+tag).trim();if(!r.vt&&tm)r.vt=tm[0];vmk=mo.value;vi=i;save()}
+ else{// 參觀是別天：在活動當月的參觀表另記一列 🎈，原本的參觀不動
+  var vk="visit:"+e.date.slice(0,7),here=vk==="visit:"+mo.value,X=null;if(here)X=D;else{try{X=JSON.parse(KV.getItem(vk)||"null")}catch(x){}if(!X||!X.rows)X={rows:[],who:""}}
+  vi=X.rows.findIndex(function(x){return!x||!Object.keys(x).some(function(f){return x[f]})});if(vi<0){vi=X.rows.length;for(var j=0;j<PER;j++)X.rows.push({})}
+  var nr={};["p","ph","ln","c","by","bm","bd","due","ey","em","ed","k1","k2","k3","t1","t2"].forEach(function(f){if(r[f])nr[f]=r[f]});nr.vm=String(+ed[1]);nr.vd=String(+ed[2]);if(tm)nr.vt=tm[0];nr.ev=id;nr.n1=tag;
+  X.rows[vi]=nr;if(here)save();else KV.setItem(vk,JSON.stringify(X));vmk=e.date.slice(0,7)}
+ ED.rows.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sess:ss,p:r.p||"",ph:r.ph||"",ln:r.ln||"",c:r.c||"",b:b,ad:1,ch:1,al:"",n:"",ty:"潛在客戶",st:"已登記",at:new Date().toISOString().slice(0,10),vmk:vmk,vi:vi});
+ KV.setItem("event:"+id,JSON.stringify(ED));render();$("st").textContent="✓ 已報名 "+(r.p||r.ph)+"："+e.name+"（"+ss+"）"}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-evadd]");if(!b)return;e.preventDefault();var a=b.dataset.evadd.split("|");evAdd(+a[0],a[1])});
 var WAVE='<svg class="wave" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 6 C40 0 80 10 120 5 S180 2 200 6 V10 H0Z" fill="#6f8667"/></svg>';
 var COLS='<colgroup><col style="width:6%"><col style="width:16%"><col style="width:19%"><col style="width:18%"><col style="width:13%"><col></colgroup>';
