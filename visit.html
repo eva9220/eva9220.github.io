@@ -139,6 +139,8 @@ td textarea.nt2{display:block;width:100%;min-height:9mm;border:0;resize:none;bac
 td textarea.nt2:focus{background:#fff8dc}
 .vg textarea.t2{font:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;width:100%;min-height:64px;resize:vertical;outline:0;line-height:1.5}
 @media print{td textarea.nt2{height:calc(100% - 3.6mm)!important;min-height:0;overflow:hidden}}
+
+.evb.add{border:1px dashed #c4513e;background:#fff3f0;color:#c4513e;cursor:pointer;font:inherit;font-size:7.5pt;white-space:normal;text-align:left}.vc .evb.add{font-size:12px}@media print{.evb.add{display:none}}
 </style>
 </head>
 <body>
@@ -212,14 +214,23 @@ window.addEventListener("beforeprint",function(){fitTxt();fitNote(1)});window.ad
 // ===== 與活動登記連動：顯示這位家長的活動報名與另外的參觀 =====
 function dg(s){return String(s||"").replace(/\D/g,"")}
 function same(a,b){return (dg(a.ph)&&dg(a.ph)===dg(b.ph))||(a.ln&&a.ln===b.ln)||(a.p&&a.p===b.p&&!(dg(a.ph)&&dg(b.ph)))}
-var EVS=null;function evAll(){if(EVS)return EVS;EVS=[];var L=[];try{L=JSON.parse(KV.getItem("event:list")||"[]")}catch(e){}
+var EVS=null,EVLIST=[];function evAll(){if(EVS)return EVS;EVS=[];var L=[];try{L=JSON.parse(KV.getItem("event:list")||"[]")}catch(e){}EVLIST=L;
  L.forEach(function(e){var X=null;try{X=JSON.parse(KV.getItem("event:"+e.id)||"null")}catch(x){}(X&&X.rows||[]).forEach(function(r){if(r.st!=="取消"&&(r.ty||"潛在客戶")==="潛在客戶")EVS.push({e:e,r:r})})});return EVS}
 function badges(i){var r=D.rows[i];if(!r||!(r.p||r.ph||r.ln))return"";var out=[];
  if(r.ev){var e=evAll().filter(function(x){return x.e.id===r.ev})[0];out.push('<span class="evb">🎈 '+(e?E(e.e.name.split(/\s+/).pop()):"活動")+'</span>');
   // 同一位家長另外的參觀（同月）
   D.rows.forEach(function(x,k){if(k!==i&&x&&!x.ev&&x.vm&&x.vd&&same(r,x))out.push('<span class="evb o">📝 另有參觀 '+E(x.vm+"/"+x.vd+(x.vt?" "+x.vt:""))+'</span>')})}
- else evAll().forEach(function(x){if(same(r,x.r)){var d=x.e.date.split("-");out.push('<span class="evb">🎈 也報名 '+(+d[1])+'/'+(+d[2])+' '+E(x.e.name.split(/\s+/).pop())+'</span>')}});
+ else{var got={};evAll().forEach(function(x){if(same(r,x.r)){got[x.e.id]=1;var d=x.e.date.split("-");out.push('<span class="evb">🎈 也報名 '+(+d[1])+'/'+(+d[2])+' '+E(x.e.name.split(/\s+/).pop())+'</span>')}});
+  // 參觀日期剛好是活動日、但還沒報名活動：給一個按鈕直接加入報名
+  var y=mo.value.slice(0,4);EVLIST.forEach(function(e){var d=e.date.split("-");if(!got[e.id]&&d[0]===y&&String(+d[1])===String(+r.vm)&&String(+d[2])===String(+r.vd))out.push('<button type="button" class="evb add" data-evadd="'+i+'|'+e.id+'">⚠️ '+(+d[1])+'/'+(+d[2])+' 是'+E(e.name.split(/\s+/).pop())+'，尚未報名，按這裡加入</button>')})}
  return out.length?'<div class="evw">'+out.join("")+'</div>':""}
+// 把參觀表這一列加入活動報名
+function evAdd(i,id){var r=D.rows[i],e=EVLIST.filter(function(x){return x.id===id})[0];if(!r||!e)return;flush();var ED=null;try{ED=JSON.parse(KV.getItem("event:"+id)||"null")}catch(x){}if(!ED||!ED.rows)ED={rows:[]};
+ var y=+r.by;if(y&&y<1000)y+=1911;var b=(y&&r.bm&&r.bd)?y+"-"+String(r.bm).padStart(2,"0")+"-"+String(r.bd).padStart(2,"0"):"",ss=e.sess.filter(function(s){return r.vt&&s.indexOf(r.vt)===0})[0]||e.sess[0]||"";
+ ED.rows.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sess:ss,p:r.p||"",ph:r.ph||"",ln:r.ln||"",c:r.c||"",b:b,ad:1,ch:1,al:"",n:r.n1||"",ty:"潛在客戶",st:"已登記",at:new Date().toISOString().slice(0,10),vmk:mo.value,vi:i});
+ KV.setItem("event:"+id,JSON.stringify(ED));r.ev=id;var tag="🎈"+e.name;if(String(r.n1||"").indexOf(tag)<0)r.n1=((r.n1||"")+" "+tag).trim();if(!r.vt){var tm=ss.match(/\d{1,2}:\d{2}/);if(tm)r.vt=tm[0]}
+ save();render();alert("已把 "+(r.p||r.ph)+" 加入「"+e.name+"」報名（"+ss+"，大人 1・小孩 1，可到活動登記修改人數）")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-evadd]");if(!b)return;e.preventDefault();var a=b.dataset.evadd.split("|");evAdd(+a[0],a[1])});
 var WAVE='<svg class="wave" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 6 C40 0 80 10 120 5 S180 2 200 6 V10 H0Z" fill="#6f8667"/></svg>';
 var COLS='<colgroup><col style="width:6%"><col style="width:16%"><col style="width:19%"><col style="width:18%"><col style="width:13%"><col></colgroup>';
 $("wrap").addEventListener("input",function(e){var t=e.target;if(t.classList.contains("who")){D.who=t.value;document.querySelectorAll(".who").forEach(function(x){if(x!==t)x.value=t.value});return save()}var i=t.dataset.i,f=t.dataset.f;if(i==null)return;D.rows[+i][f]=t.type==="checkbox"?t.checked:t.value;if(/^(by|bm|bd|ey|em|ed)$/.test(f)){auto(+i);upd(+i)}document.querySelectorAll('[data-i="'+i+'"][data-f="'+f+'"]').forEach(function(x){if(x===t)return;if(x.type==="checkbox")x.checked=t.checked;else x.value=t.value});save()});
@@ -246,6 +257,7 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
  // 可同時報名的活動（今天以後的活動，從活動登記讀取）
  var EVL=[];try{EVL=(JSON.parse(KV.getItem("event:list")||"[]")||[]).filter(function(e){return e.date>=td()}).sort(function(a,b){return a.date<b.date?-1:1})}catch(x){}
  var WKD="日一二三四五六";
+ $("q_v").addEventListener("change",function(){var v2=this.value;EVL.forEach(function(ev){var cb=q.querySelector('input[data-ev="'+ev.id+'"]');if(cb&&ev.date===v2){cb.checked=true;$("q_msg").textContent="🎈 "+v2.slice(5).replace("-","/")+" 是"+ev.name+"，已幫你勾選同時報名"}})});
  $("q_evs").innerHTML='<label class="chip" style="font-weight:700"><input type="checkbox" id="q_dov" checked>📝 參觀（上面的參觀日期）</label>'+EVL.map(function(ev){var d=ev.date.split("-"),dw=new Date(+d[0],+d[1]-1,+d[2]).getDay();
   return'<div class="evrow"><label class="chip"><input type="checkbox" data-ev="'+ev.id+'">🎈 同時報名 '+(+d[1])+'/'+(+d[2])+'（'+WKD[dw]+'）'+ev.name+'</label>'+(ev.sess.length>1?'<select data-evs="'+ev.id+'">'+ev.sess.map(function(s){return'<option>'+s+'</option>'}).join("")+'</select>':'<span class="evs">'+(ev.sess[0]||"")+'</span>')+'<span class="evs">大人 <input data-evad="'+ev.id+'" type="number" inputmode="numeric" value="1" min="0"> 小孩 <input data-evch="'+ev.id+'" type="number" inputmode="numeric" value="1" min="0"></span></div>'}).join("");
 
@@ -264,8 +276,9 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
   function slot(X){var i=X.rows.findIndex(function(r){return!r||!Object.keys(r).some(function(f){return r[f]})});if(i<0){i=X.rows.length;for(var j=0;j<PER;j++)X.rows.push({})}return i}
   var dg=function(s){return String(s||"").replace(/\D/g,"")};
   flush();
+  var sameEv=doV?EV.filter(function(id){var e2=EVL.filter(function(x){return x.id===id})[0];return e2&&e2.date===v})[0]:null;
   // 1. 參觀
-  if(doV){var row=clean(Object.assign({},base,{vm:vv[1],vd:vv[2],vt:$("q_vt").value})),k="visit:"+ym,X=ld(k);
+  if(doV){var row=clean(Object.assign({},base,{vm:vv[1],vd:vv[2],vt:$("q_vt").value})),k="visit:"+ym,X=ld(k);if(sameEv){var e3=EVL.filter(function(x){return x.id===sameEv})[0];row.ev=sameEv;row.n1=((row.n1||"")+" 🎈"+e3.name).trim();var sl=q.querySelector('select[data-evs="'+sameEv+'"]'),tmm=((sl?sl.value:e3.sess[0])||"").match(/\d{1,2}:\d{2}/);if(!row.vt&&tmm)row.vt=tmm[0]}
    var dup=X.rows.findIndex(function(r){return r&&((ph&&r.ph===ph)||(p&&r.p===p))&&r.vm===row.vm&&r.vd===row.vd&&!r.ev});if(dup>-1&&!confirm((p||ph)+" 在 "+row.vm+"/"+row.vd+" 已經登記過參觀了（第 "+(dup+1)+" 位），還要再登記一次嗎？"))return;
    var i=slot(X);X.rows[i]=row;KV.setItem(k,JSON.stringify(X));goYm=ym;goI=i;msg.push("參觀："+ym.replace("-","年")+"月 第 "+(i+1)+" 位")}
   // 2. 活動（例如 12/20 親子體驗日）：寫進活動登記，並在參觀表另記一列 🎈
@@ -275,8 +288,8 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
    if(dupE){msg.push(ev.name+"：已經報名過，沒有重複登記");return}
    var cap=ev.cap||0,n=ED.rows.filter(function(r){return r.st!=="取消"&&r.sess===ss}).length;if(cap&&n>=cap&&!confirm(ev.name+" "+ss+" 已經額滿（"+n+"／"+cap+" 組），還要登記嗎？"))return;
    var reg={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sess:ss,p:p,ph:ph,ln:base.ln,c:c,b:$("q_b").value,ad:ad?(+ad.value||0):1,ch:ch?(+ch.value||0):1,al:"",n:base.n1,ty:"潛在客戶",st:"已登記",at:td()};
-   var eym=ev.date.slice(0,7),vk="visit:"+eym,VX=ld(vk),d=ev.date.split("-"),tm=(ss||"").match(/\d{1,2}:\d{2}/),vi=slot(VX);
-   var vr=clean(Object.assign({},base,{vm:String(+d[1]),vd:String(+d[2]),vt:tm?tm[0]:"",ev:id}));vr.n1=((base.n1||"")+" 🎈"+ev.name).trim();VX.rows[vi]=vr;KV.setItem(vk,JSON.stringify(VX));
+   var eym=ev.date.slice(0,7),d=ev.date.split("-"),tm=(ss||"").match(/\d{1,2}:\d{2}/),vi;
+   if(id===sameEv){vi=goI}else{var vk="visit:"+eym,VX=ld(vk);vi=slot(VX);var vr=clean(Object.assign({},base,{vm:String(+d[1]),vd:String(+d[2]),vt:tm?tm[0]:"",ev:id}));vr.n1=((base.n1||"")+" 🎈"+ev.name).trim();VX.rows[vi]=vr;KV.setItem(vk,JSON.stringify(VX))}
    reg.vmk=eym;reg.vi=vi;ED.rows.push(reg);KV.setItem(ek,JSON.stringify(ED));
    msg.push(ev.name+"："+ss+" 第 "+(n+1)+" 組（參觀表 "+(+d[1])+"/"+(+d[2])+" 第 "+(vi+1)+" 位）");if(!goYm){goYm=eym;goI=vi}});
   q.querySelectorAll("input").forEach(function(x){if(x.type==="checkbox"||x.type==="radio")x.checked=false;else if(x.dataset.evad||x.dataset.evch)x.value="1";else if(x.id!=="q_v"&&x.id!=="q_vt")x.value=""});$("q_dov").checked=true;$("q_n").value="";
