@@ -1714,6 +1714,8 @@ td .ymd input[type=checkbox]:checked:after{content:"✓";position:absolute;left:
 @media screen and (min-width:821px){.sheet{width:min(1240px,100%)!important;min-height:0!important}.sheet .body{flex:1 0 auto!important}.wrap{overflow-x:visible}}
 
 td .lnx{display:flex;align-items:center;gap:1mm;padding:0 2mm;font-size:8pt;color:#8a9284}td .lnx input.f{min-height:0;height:auto;font-size:10pt;padding:0 1mm;border-bottom:1px dotted #b9c2b2}
+
+.evw{display:flex;flex-wrap:wrap;gap:3px;padding:0 2mm 1mm}.evb{display:inline-block;font-size:7.5pt;line-height:1.3;background:#fbe4e8;color:#a24a5c;border-radius:99px;padding:0 6px;white-space:nowrap}.evb.o{background:#e4ebe0;color:#57704f}.vc .evw{padding:2px 0 6px}.vc .evb{font-size:12px;padding:1px 8px}
 </style>
 </head>
 <body>
@@ -1737,17 +1739,17 @@ window.addEventListener("pagehide",flush);
 function E(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function ti(i,f,c,ph){return '<input class="'+(c||"")+'" data-i="'+i+'" data-f="'+f+'" value="'+E(D.rows[i][f])+'"'+(ph?' inputmode="numeric"':'')+'>'}
 function cb(i,f,t){return '<label><input type="checkbox" data-i="'+i+'" data-f="'+f+'"'+(D.rows[i][f]?" checked":"")+'>'+t+'</label>'}
-function render(){var ym=mo.value.split("-"),pages=Math.ceil(D.rows.length/PER),h="",chg=false;D.rows.forEach(function(r,i){if(auto(i))chg=true});if(chg)save();
+function render(){EVS=null;var ym=mo.value.split("-"),pages=Math.ceil(D.rows.length/PER),h="",chg=false;D.rows.forEach(function(r,i){if(auto(i))chg=true});if(chg)save();
 for(var pg=0;pg<pages;pg++){var r="";for(var j=0;j<PER;j++){var i=pg*PER+j;
 var R0=D.rows[i];if(R0.n2){R0.n1=((R0.n1||"")+" "+R0.n2).trim();delete R0.n2}var z=j%2?' class="z"':'',L=function(t){return'<span class="lb">'+t+'</span>'};
-r+='<tr'+(j%2?' class="z a"':' class="a"')+'><td class="n" rowspan="2">'+(i+1)+'</td><td>'+L("家長姓名")+ti(i,"p","f")+'</td><td>'+L("聯絡電話／LINE")+ti(i,"ph","f",1)+'<div class="lnx">LINE '+ti(i,"ln","f")+'</div>'+'</td><td>'+L("參觀日期／時間")+'<div class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日 '+ti(i,"vt","tm")+'</div></td><td>'+L("孩子姓名")+ti(i,"c","f")+'</td><td>'+L("出生日／預產期")+'<div class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日 '+cb(i,"due","預產期")+'</div></td></tr>'+
+r+='<tr'+(j%2?' class="z a"':' class="a"')+'><td class="n" rowspan="2">'+(i+1)+'</td><td>'+L("家長姓名")+ti(i,"p","f")+badges(i)+'</td><td>'+L("聯絡電話／LINE")+ti(i,"ph","f",1)+'<div class="lnx">LINE '+ti(i,"ln","f")+'</div>'+'</td><td>'+L("參觀日期／時間")+'<div class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日 '+ti(i,"vt","tm")+'</div></td><td>'+L("孩子姓名")+ti(i,"c","f")+'</td><td>'+L("出生日／預產期")+'<div class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日 '+cb(i,"due","預產期")+'</div></td></tr>'+
 '<tr'+(j%2?' class="z b"':' class="b"')+'><td>'+L("預計就讀日期")+'<div class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</div></td><td>'+L("班別")+'<div class="cls">'+cb(i,"k1","嫩芽")+cb(i,"k2","花曦")+cb(i,"k3","晴空")+'</div></td><td>'+L("年紀")+(agHtml(i,1)||ti(i,"ag","f"))+'</td><td>'+L("目前有無入托")+'<div class="cls">'+cb(i,"t1","有")+cb(i,"t2","無")+'</div></td><td>'+L("備註（家長參觀感受）")+ti(i,"n1","f")+'</td></tr>'}
 h+='<div class="sheet"><div class="hd"><div class="org"><small>臺南市私立</small><h1>初晴之森托嬰中心</h1></div><div class="pill">家長預約登記表</div><div class="meta"><b>'+ym[0]+'</b>年<b>'+(+ym[1])+'</b>月　第<b>'+(pg+1)+'</b>頁</div>'+WAVE+'</div><div class="body"><table>'+COLS+'<tbody>'+r+'</tbody></table></div></div>'}
 $("wrap").innerHTML=h+cardsHtml();fitTxt();months();$("del").style.display=pages>1?"":"none"}
 
 // 手機畫面：每位家長一張卡片（列印時仍用 A4 表格）
 function cardsHtml(){var out="",n=0;D.rows.forEach(function(r,i){if(!r||!(r.p||r.ph||r.c||r.n1))return;n++;
- out+='<div class="vc"><div class="vh"><b>第 '+(i+1)+' 位</b><span>第 '+(Math.floor(i/PER)+1)+' 頁</span></div><div class="vg">'+
+ out+='<div class="vc"><div class="vh"><b>第 '+(i+1)+' 位</b><span>第 '+(Math.floor(i/PER)+1)+' 頁</span></div>'+badges(i)+'<div class="vg">'+
  '<label>家長姓名'+ti(i,"p","t")+'</label><label>聯絡電話'+ti(i,"ph","t",1)+'</label><label>LINE 名稱'+ti(i,"ln","t")+'</label>'+
  '<label>參觀日期／時間<span class="ymd">'+ti(i,"vm","",1)+'月'+ti(i,"vd","",1)+'日'+ti(i,"vt","tm")+'</span></label><label>孩子姓名'+ti(i,"c","t")+'</label>'+
  '<label>出生日／預產期<span class="ymd">'+ti(i,"by","y",1)+'年'+ti(i,"bm","",1)+'月'+ti(i,"bd","",1)+'日</span>'+cb(i,"due","預產期")+'</label><label>預計就讀日期<span class="ymd">'+ti(i,"ey","y",1)+'年'+ti(i,"em","",1)+'月'+ti(i,"ed","",1)+'日</span></label>'+
@@ -1780,6 +1782,18 @@ document.addEventListener("click",function(e){if(!e.target.closest||!e.target.cl
 function fitTxt(){var cx=(fitTxt.c=fitTxt.c||document.createElement("canvas")).getContext("2d");document.querySelectorAll(".sheet td input.f").forEach(function(x){x.style.fontSize="";var v=x.value||"";if(v.length<5)return;var cs=getComputedStyle(x),px=parseFloat(cs.fontSize),room=x.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2;if(room<=0)return;
  while(px>7){cx.font=cs.fontWeight+" "+px+"px "+cs.fontFamily;if(cx.measureText(v).width<=room*.86)break;px-=.5}x.style.fontSize=px+"px"})}
 window.addEventListener("beforeprint",fitTxt);
+
+// ===== 與活動登記連動：顯示這位家長的活動報名與另外的參觀 =====
+function dg(s){return String(s||"").replace(/\D/g,"")}
+function same(a,b){return (dg(a.ph)&&dg(a.ph)===dg(b.ph))||(a.ln&&a.ln===b.ln)||(a.p&&a.p===b.p&&!(dg(a.ph)&&dg(b.ph)))}
+var EVS=null;function evAll(){if(EVS)return EVS;EVS=[];var L=[];try{L=JSON.parse(KV.getItem("event:list")||"[]")}catch(e){}
+ L.forEach(function(e){var X=null;try{X=JSON.parse(KV.getItem("event:"+e.id)||"null")}catch(x){}(X&&X.rows||[]).forEach(function(r){if(r.st!=="取消"&&(r.ty||"潛在客戶")==="潛在客戶")EVS.push({e:e,r:r})})});return EVS}
+function badges(i){var r=D.rows[i];if(!r||!(r.p||r.ph||r.ln))return"";var out=[];
+ if(r.ev){var e=evAll().filter(function(x){return x.e.id===r.ev})[0];out.push('<span class="evb">🎈 '+(e?E(e.e.name.split(/\s+/).pop()):"活動")+'</span>');
+  // 同一位家長另外的參觀（同月）
+  D.rows.forEach(function(x,k){if(k!==i&&x&&!x.ev&&x.vm&&x.vd&&same(r,x))out.push('<span class="evb o">📝 另有參觀 '+E(x.vm+"/"+x.vd+(x.vt?" "+x.vt:""))+'</span>')})}
+ else evAll().forEach(function(x){if(same(r,x.r)){var d=x.e.date.split("-");out.push('<span class="evb">🎈 也報名 '+(+d[1])+'/'+(+d[2])+' '+E(x.e.name.split(/\s+/).pop())+'</span>')}});
+ return out.length?'<div class="evw">'+out.join("")+'</div>':""}
 var WAVE='<svg class="wave" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 6 C40 0 80 10 120 5 S180 2 200 6 V10 H0Z" fill="#6f8667"/></svg>';
 var COLS='<colgroup><col style="width:6%"><col style="width:16%"><col style="width:19%"><col style="width:18%"><col style="width:13%"><col></colgroup>';
 $("wrap").addEventListener("input",function(e){var t=e.target;if(t.classList.contains("who")){D.who=t.value;document.querySelectorAll(".who").forEach(function(x){if(x!==t)x.value=t.value});return save()}var i=t.dataset.i,f=t.dataset.f;if(i==null)return;D.rows[+i][f]=t.type==="checkbox"?t.checked:t.value;if(/^(by|bm|bd|ey|em|ed)$/.test(f)){auto(+i);upd(+i)}document.querySelectorAll('[data-i="'+i+'"][data-f="'+f+'"]').forEach(function(x){if(x===t)return;if(x.type==="checkbox")x.checked=t.checked;else x.value=t.value});save()});
