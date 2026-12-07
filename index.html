@@ -1474,7 +1474,7 @@ function pad(n){return String(n).padStart(2,"0")}
 // 活動清單存在 event:list，每個活動的登記資料存在 event:<id>
 var L=null,cur=null,D=null,ui={sess:"",editSet:false,msg:""};
 try{L=JSON.parse(KV.getItem("event:list")||"null")}catch(e){}
-var EV0={id:"e20261220",name:"初晴初見 親子體驗日",date:"2026-12-20",sess:["14:00–16:00"],cap:10,place:"初晴之森托嬰中心（臺南市安平區國平路167巷26號）",note:"報到時間 13:50–14:00，對象為 0–2 歲寶寶家庭。活動有繪本故事、親子律動、感官探索、戶外體驗，參加就送精美好禮，當日報名另有專屬優惠。請穿著輕便服裝，可攜帶寶寶的水杯與尿布。報名專線 06-2953111"};
+var EV0={id:"e20261220",name:"初晴初見 親子體驗日",date:"2026-12-20",sess:["14:00–16:00"],cap:0,place:"初晴之森托嬰中心（臺南市安平區國平路167巷26號）",note:"報到時間 13:50–14:00，對象為 0–2 歲寶寶家庭。活動有繪本故事、親子律動、感官探索、戶外體驗，參加就送精美好禮，當日報名另有專屬優惠。請穿著輕便服裝，可攜帶寶寶的水杯與尿布。報名專線 06-2953111"};
 if(!L||!L.length){L=[EV0];KV.setItem("event:list",JSON.stringify(L))}
 // 之前先建好的預設活動（還沒改過設定）換成海報上的正式資料
 else L.forEach(function(e,k){if(e.id==="e20261220"&&e.name==="親子體驗日"&&e.sess.join()==="09:30–11:00"&&e.place==="初晴之森托嬰中心"){L[k]=Object.assign({},EV0,{cap:e.cap});KV.setItem("event:list",JSON.stringify(L))}});
@@ -1482,6 +1482,8 @@ cur=L.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];
 var tm,dirty=false;function flush(){if(!dirty)return;clearTimeout(tm);dirty=false;KV.setItem("event:"+cur.id,JSON.stringify(D));$("st").textContent="✓ 已儲存"}
 function saveD(){$("st").textContent="儲存中…";dirty=true;clearTimeout(tm);tm=setTimeout(flush,300)}
 function saveL(){KV.setItem("event:list",JSON.stringify(L))}
+// 12/20 體驗日改成不限組數（只做一次，之後在設定裡改的不會被覆蓋）
+L.forEach(function(e){if(e.id==="e20261220"&&!e.capv){e.capv=1;if(+e.cap===10)e.cap=0;saveL()}});
 function loadD(){try{D=JSON.parse(KV.getItem("event:"+cur.id)||"null")}catch(e){D=null}if(!D||!D.rows)D={rows:[]}}
 loadD();
 function dt(s){var p=String(s||"").split("-");return p.length<3?null:new Date(+p[0],+p[1]-1,+p[2])}
@@ -1623,7 +1625,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
   var old=cur.sess.slice();cur.name=$("s_name").value.trim();cur.date=$("s_date").value;cur.cap=+$("s_cap").value||0;cur.sess=ss;cur.place=$("s_place").value.trim();cur.note=$("s_note").value.trim();
   // 場次名稱改了：原本第 N 場的報名跟著改到新的第 N 場
   D.rows.forEach(function(r){var k=old.indexOf(r.sess);if(k>-1&&ss[k]&&ss.indexOf(r.sess)<0)r.sess=ss[k]});saveL();saveD();ui.editSet=false;render();return}
- if(t.id==="evnew"){var nm=prompt("活動名稱","親子活動");if(!nm)return;var d0=new Date(),id="e"+uid();var e2={id:id,name:nm.trim(),date:d0.getFullYear()+"-"+pad(d0.getMonth()+1)+"-"+pad(d0.getDate()),sess:["09:30–11:00"],cap:10,place:cur.place||"",note:""};L.push(e2);saveL();cur=e2;loadD();ui={sess:"",editSet:true,msg:""};render();return}
+ if(t.id==="evnew"){var nm=prompt("活動名稱","親子活動");if(!nm)return;var d0=new Date(),id="e"+uid();var e2={id:id,name:nm.trim(),date:d0.getFullYear()+"-"+pad(d0.getMonth()+1)+"-"+pad(d0.getDate()),sess:["09:30–11:00"],cap:0,place:cur.place||"",note:""};L.push(e2);saveL();cur=e2;loadD();ui={sess:"",editSet:true,msg:""};render();return}
  if(t.id==="evdel"){if(L.length<2){alert("至少要保留一個活動");return}if(!confirm("刪除「"+cur.name+"」和它的 "+D.rows.length+" 筆報名資料？刪除後無法復原"))return;KV.removeItem&&KV.removeItem("event:"+cur.id);L=L.filter(function(x){return x!==cur});saveL();cur=L[0];loadD();ui={sess:"",editSet:false,msg:""};render();return}
  if(t.id==="q_ok"){var p=$("q_p").value.trim(),ph=$("q_ph").value.trim();if(!p&&!ph){alert("請至少填家長姓名或電話");return}
   var s=$("q_s")?$("q_s").value:(cur.sess[0]||""),k=stat(s);if(cur.cap&&k.n>=cur.cap&&!confirm(s+" 已經額滿（"+k.n+"／"+cur.cap+" 組），還要登記嗎？"))return;
