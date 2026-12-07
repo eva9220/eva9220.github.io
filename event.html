@@ -159,8 +159,11 @@ function prtList(){var ts=tyStat(live()),R=D.rows.slice().sort(function(a,b){ret
  var rows=R.map(function(r){n++;var ag=ageAt(r.b,cur.date);return'<tr'+(r.st==="取消"?' style="color:#999;text-decoration:line-through"':'')+'><td class="c">'+n+'</td><td>'+(r.st==="取消"?"取消":LB(tyOf(r)))+'</td>'+(cur.sess.length>1?'<td>'+E(r.sess)+'</td>':'')+'<td>'+E(r.p)+'</td><td>'+E(r.ph)+(r.ln?'<br><small>LINE：'+E(r.ln)+'</small>':'')+'</td><td>'+E(r.c||"")+(ag?'<br><small>'+E(ag)+(clsAt(r.b,cur.date)?'・'+clsAt(r.b,cur.date)[0]:'')+'</small>':'')+'</td><td class="c">'+E(r.ad||0)+'／'+E(r.ch||0)+'</td><td>'+E(r.al||"")+'</td><td>'+E(r.st)+'</td><td>'+(r.pc?(r.pc==="不同意"?"📷✕ 不同意拍攝　":"📷 同意拍攝　"):"")+E(r.n||"")+(r.em?'<br><small>'+E(r.em)+'</small>':'')+'</td></tr>'}).join("");
  $("prt").innerHTML=head+'<table><tr><th style="width:6%">#</th><th style="width:10%">類別</th>'+(cur.sess.length>1?'<th style="width:10%">場次</th>':'')+'<th style="width:12%">家長姓名</th><th style="width:15%">電話／LINE</th><th style="width:13%">孩子／年齡</th><th style="width:8%">大人／小孩</th><th style="width:11%">過敏／特殊</th><th style="width:8%">狀態</th><th>備註</th></tr>'+(rows||'<tr><td colspan="10" class="c">目前沒有報名</td></tr>')+'</table></div>'}
 var PK="sign";
+// 手機／平板：做成 PDF 再分享→列印（iPhone 常叫不出列印視窗）
+function touchPdf(kind){var b=$(kind==="list"?"prl":"pr"),lb=b.textContent;b.textContent="⏳ 製作 PDF 中…";b.disabled=true;flush();if(kind==="list")prtList();else prt();
+ mkPdf({el:$("prt"),margin:12,width:"186mm",cuts:".ps",rows:"tr",name:(cur.date.slice(5).replace("-",""))+cur.name.replace(/\s+/g,"")+(kind==="list"?"-報名名單":"-簽到表")+".pdf"}).catch(function(e){console.error(e);alert("無法製作 PDF（需要連上網路），請稍後再試或用電腦列印")}).then(function(){b.textContent=lb;b.disabled=false;PK="sign";prt()})}
 // 在首頁框架裡列印會被切掉：改開單獨的活動登記頁再印
-function doPrint(kind){PK=kind;if(window.top!==window){try{flush();var u=new URL("event.html?print="+kind+"&ev="+cur.id,window.top.location.href).href;setTimeout(function(){window.top.location.href=u},300);return}catch(e){}}if(kind==="list")prtList();else prt();window.print();setTimeout(function(){PK="sign";prt()},500)}
+function doPrint(kind){PK=kind;if(window.isTouchPrint&&isTouchPrint()){touchPdf(kind);return}if(window.top!==window){try{flush();var u=new URL("event.html?print="+kind+"&ev="+cur.id,window.top.location.href).href;setTimeout(function(){window.top.location.href=u},300);return}catch(e){}}if(kind==="list")prtList();else prt();window.print();setTimeout(function(){PK="sign";prt()},500)}
 
 // ===== 體驗日之後安排下一次參觀：寫進那個月的參觀預約登記表 =====
 function nxSync(r,d,t){var old=r.nx||null;
@@ -250,6 +253,7 @@ window.addEventListener("pagehide",flush);
 (function(){var Q=new URLSearchParams(location.search),e=Q.get("ev");if(e){var x=L.filter(function(v){return v.id===e})[0];if(x){cur=x;loadD()}}render();var pk=Q.get("print");if(pk){var nm=pk==="list"?"報名名單":"簽到表",pb=document.createElement("div");pb.className="pbar";pb.innerHTML='<button type="button" id="pgo">🖨️ 按這裡列印'+nm+'</button><span>（手機要按這個按鈕才會跳出列印）</span><a href="index.html#/event">← 回活動登記</a>';document.body.insertBefore(pb,document.body.firstChild);document.getElementById("pgo").onclick=function(){doPrint(pk)};if(!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))setTimeout(function(){doPrint(pk)},900)}})();
 })();
 </script>
+<script src="printpdf.js"></script>
 <script type="module">import { startApp } from "./cloud.js"; startApp();</script>
 </body>
 </html>
