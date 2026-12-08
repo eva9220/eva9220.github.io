@@ -280,13 +280,14 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
   '<div class="rw"><span>班別</span><label class="chip"><input type="checkbox" id="q_k1">嫩芽班</label><label class="chip"><input type="checkbox" id="q_k2">花曦班</label><label class="chip"><input type="checkbox" id="q_k3">晴空班</label></div>'+
   '<div class="rw"><span>目前有無入托</span><label class="chip"><input type="radio" name="q_t" value="t1">有</label><label class="chip"><input type="radio" name="q_t" value="t2">無</label></div>'+
   '<label class="full">備註<textarea id="q_n" rows="3" style="font:inherit;font-size:15px;border:1.5px solid var(--ln);border-radius:10px;padding:6px 8px;background:#fbfcf9;width:100%;resize:vertical"></textarea></label><div id="q_evs"></div><div class="rw" style="margin-top:8px"><button type="button" id="q_ok">登記</button><span id="q_msg"></span></div>';
- $("wrap").parentNode.insertBefore(q,$("wrap"));$("q_v").value=td();
+ $("wrap").parentNode.insertBefore(q,$("wrap"));
  // 可同時報名的活動（今天以後的活動，從活動登記讀取）
  var EVL=[];try{EVL=(JSON.parse(KV.getItem("event:list")||"[]")||[]).filter(function(e){return e.date>=td()}).sort(function(a,b){return a.date<b.date?-1:1})}catch(x){}
  var WKD="日一二三四五六";
- $("q_v").addEventListener("change",function(){var v2=this.value;EVL.forEach(function(ev){var cb=q.querySelector('input[data-ev="'+ev.id+'"]');if(cb&&ev.date===v2){cb.checked=true;$("q_msg").textContent="🎈 "+v2.slice(5).replace("-","/")+" 是"+ev.name+"，已幫你勾選同時報名"}})});
+ $("q_v").addEventListener("change",function(){var v2=this.value;if(v2)$("q_dov").checked=true;EVL.forEach(function(ev){var cb=q.querySelector('input[data-ev="'+ev.id+'"]');if(cb&&ev.date===v2){cb.checked=true;$("q_msg").textContent="🎈 "+v2.slice(5).replace("-","/")+" 是"+ev.name+"，已幫你勾選同時報名"}})});
  $("q_evs").innerHTML='<label class="chip" style="font-weight:700"><input type="checkbox" id="q_dov" checked>📝 參觀（上面的參觀日期）</label>'+EVL.map(function(ev){var d=ev.date.split("-"),dw=new Date(+d[0],+d[1]-1,+d[2]).getDay();
   return'<div class="evrow"><label class="chip"><input type="checkbox" data-ev="'+ev.id+'">🎈 同時報名 '+(+d[1])+'/'+(+d[2])+'（'+WKD[dw]+'）'+ev.name+'</label>'+(ev.sess.length>1?'<select data-evs="'+ev.id+'">'+ev.sess.map(function(s){return'<option>'+s+'</option>'}).join("")+'</select>':'<span class="evs">'+(ev.sess[0]||"")+'</span>')+'<span class="evs">大人 <input data-evad="'+ev.id+'" type="number" inputmode="numeric" value="1" min="0"> 小孩 <input data-evch="'+ev.id+'" type="number" inputmode="numeric" value="1" min="0"></span></div>'}).join("");
+ q.querySelectorAll("input[data-ev]").forEach(function(cb){cb.addEventListener("change",function(){if(cb.checked&&!$("q_v").value){$("q_dov").checked=false;$("q_msg").textContent="🎈 只報名活動（參觀表會記一筆 🎈 活動當天）。另外要約參觀，請填上面的參觀日期"}})});
 
  function ag(){var b=$("q_b").value,v=td();if(!b)return;if($("q_due").checked||b>v){$("q_ag").value="未出生";return}
   var B=b.split("-").map(Number),V=v.split("-").map(Number),m=(V[0]-B[0])*12+(V[1]-B[1])-(V[2]<B[2]?1:0);$("q_ag").value=m<12?m+"個月":Math.floor(m/12)+"歲"+(m%12?m%12+"個月":"")}
@@ -294,6 +295,9 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
  function roc(s){var a=(s||"").split("-");return a.length<3?["","",""]:[String(+a[0]-1911),String(+a[1]),String(+a[2])]}
  $("q_ok").onclick=function(){var p=$("q_p").value.trim(),ph=$("q_ph").value.trim(),c=$("q_c").value.trim();if(!p&&!ph){alert("請至少填家長姓名或電話");return}
   var doV=$("q_dov").checked,EV=Array.from(q.querySelectorAll("input[data-ev]:checked")).map(function(x){return x.dataset.ev});
+  // 只勾活動、沒填參觀日期：只報名活動，不要另外多一筆「今天參觀」
+  if(doV&&!$("q_v").value&&EV.length)doV=false;
+  if(doV&&!$("q_v").value){alert("請填參觀日期");$("q_v").focus();return}
   if(!doV&&!EV.length){alert("請勾選「參觀」或要報名的活動");return}
   var v=$("q_v").value||td(),ym=v.slice(0,7),b=roc($("q_b").value),e=roc($("q_e").value),vv=roc(v),t=document.querySelector('input[name=q_t]:checked'),msg=[],goYm=null,goI=-1;
   var base={p:p,ph:ph,ln:$("q_ln").value.trim(),c:c,by:b[0],bm:b[1],bd:b[2],due:$("q_due").checked,ey:e[0],em:e[1],ed:e[2],k1:$("q_k1").checked,k2:$("q_k2").checked,k3:$("q_k3").checked,ag:$("q_ag").value.trim(),n1:$("q_n").value.trim()};
@@ -319,7 +323,7 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
    if(id===sameEv){vi=goI}else{var vk="visit:"+eym,VX=ld(vk);vi=slot(VX);var vr=clean(Object.assign({},base,{vm:String(+d[1]),vd:String(+d[2]),vt:tm?tm[0]:"",ev:id}));vr.n1=((base.n1||"")+" 🎈"+ev.name).trim();vr.evNew=1;VX.rows[vi]=vr;KV.setItem(vk,JSON.stringify(VX))}
    reg.vmk=eym;reg.vi=vi;ED.rows.push(reg);KV.setItem(ek,JSON.stringify(ED));
    msg.push(ev.name+"："+ss+" 第 "+(n+1)+" 組（參觀表 "+(+d[1])+"/"+(+d[2])+" 第 "+(vi+1)+" 位）");if(!goYm){goYm=eym;goI=vi}});
-  q.querySelectorAll("input").forEach(function(x){if(x.type==="checkbox"||x.type==="radio")x.checked=false;else if(x.dataset.evad||x.dataset.evch)x.value="1";else if(x.id!=="q_v"&&x.id!=="q_vt")x.value=""});$("q_dov").checked=true;$("q_n").value="";
+  q.querySelectorAll("input").forEach(function(x){if(x.type==="checkbox"||x.type==="radio")x.checked=false;else if(x.dataset.evad||x.dataset.evch)x.value="1";else x.value=""});$("q_dov").checked=true;$("q_n").value="";
   if(goYm){mo.value=goYm;load()}$("q_msg").textContent=(msg.some(function(m){return m.indexOf("已經報名過")<0})?"✓ 已登記　":"⚠️ ")+msg.join("；");
   var el=goI>-1&&document.querySelector('[data-i="'+goI+'"]');if(el)el.closest("tr,.vc").scrollIntoView({behavior:"smooth",block:"center"})};
 })();
