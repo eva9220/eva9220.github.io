@@ -166,6 +166,10 @@ function key(){return "visit:"+mo.value}
 function load(){try{D=JSON.parse(KV.getItem(key())||"null")}catch(e){D=null}if(!D||!D.rows)D={rows:[],who:""};var n=Math.max(PER,Math.ceil(D.rows.length/PER)*PER);while(D.rows.length<n)D.rows.push({});render()}
 var tm,dirty=false;function flush(){if(!dirty)return;clearTimeout(tm);dirty=false;KV.setItem(key(),JSON.stringify({rows:D.rows,who:D.who}));$("st").textContent="✓ 已儲存";months()}
 function save(){$("st").textContent="儲存中…";dirty=true;clearTimeout(tm);tm=setTimeout(flush,400)}
+// 別台裝置改了資料就重新載入；正在打字時，等打完再更新
+var waitR=0;function vbusy(){var a=document.activeElement;return!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest&&(a.closest("#wrap")||a.closest(".qk"))&&a.value)}
+function remoteV(full){clearTimeout(waitR);if(dirty||vbusy()){waitR=setTimeout(function(){remoteV(full)},1500);return}if(full)load();else render();$("st").textContent="↻ 已同步其他裝置的更新"}
+window.addEventListener("kvchange",function(e){var ks=e.detail||[];if(ks.indexOf(key())>-1)remoteV(true);else if(ks.some(function(k){return/^event:/.test(k)}))remoteV(false)});
 window.addEventListener("pagehide",flush);
 function E(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 // 多行文字（備註）：會自動換行，打多少都放得下
