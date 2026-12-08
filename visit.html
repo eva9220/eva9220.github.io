@@ -169,7 +169,7 @@ function save(){$("st").textContent="儲存中…";dirty=true;clearTimeout(tm);t
 // 別台裝置改了資料就重新載入；正在打字時，等打完再更新
 var waitR=0;function vbusy(){var a=document.activeElement;return!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest&&(a.closest("#wrap")||a.closest(".qk"))&&a.value)}
 function remoteV(full){clearTimeout(waitR);if(dirty||vbusy()){waitR=setTimeout(function(){remoteV(full)},1500);return}if(full)load();else render();$("st").textContent="↻ 已同步其他裝置的更新"}
-window.addEventListener("kvchange",function(e){var ks=e.detail||[];if(ks.indexOf(key())>-1)remoteV(true);else if(ks.some(function(k){return/^event:/.test(k)}))remoteV(false)});
+window.__kvLive=true;window.addEventListener("kvchange",function(e){var ks=e.detail||[];if(ks.indexOf(key())>-1)remoteV(true);else if(ks.some(function(k){return/^event:/.test(k)}))remoteV(false)});
 window.addEventListener("pagehide",flush);
 function E(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 // 多行文字（備註）：會自動換行，打多少都放得下

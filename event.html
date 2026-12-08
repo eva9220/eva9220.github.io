@@ -95,7 +95,7 @@ function loadD(){try{D=JSON.parse(KV.getItem("event:"+cur.id)||"null")}catch(e){
 // 別台裝置改了資料就重新載入；正在編輯或打字時，等打完再更新
 function busy(){if(ui.ed!=null||ui.editSet||ui.paste)return true;var a=document.activeElement;return!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest&&a.closest("#app")&&a.value)}
 var waitR=0;function remote(){clearTimeout(waitR);if(dirty||busy()){waitR=setTimeout(remote,1500);return}var id=cur&&cur.id;try{var L2=JSON.parse(KV.getItem("event:list")||"null");if(L2&&L2.length){L=L2;cur=L.filter(function(x){return x.id===id})[0]||cur}}catch(e){}loadD();render();$("st").textContent="↻ 已同步其他裝置的更新"}
-window.addEventListener("kvchange",function(e){var ks=e.detail||[];if(ks.indexOf("event:list")>-1||(cur&&ks.indexOf("event:"+cur.id)>-1))remote()});
+window.__kvLive=true;window.addEventListener("kvchange",function(e){var ks=e.detail||[];if(ks.indexOf("event:list")>-1||(cur&&ks.indexOf("event:"+cur.id)>-1))remote()});
 loadD();
 function dt(s){var p=String(s||"").split("-");return p.length<3?null:new Date(+p[0],+p[1]-1,+p[2])}
 function dLabel(s){var d=dt(s);return d?(d.getMonth()+1)+"/"+d.getDate()+"（"+WK[d.getDay()]+"）":""}
