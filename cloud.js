@@ -174,15 +174,46 @@ async function persist(key) {
 // 即時同步：第一次讀完全部資料後，繼續聽雲端的變化（別台裝置改了，這台馬上更新）
 function kvSave(k) {
   pendingKV[k] = (pendingKV[k] || 0) + 1;
-  enqueue(() => persist(k).finally(() => { if (!--pendingKV[k]) delete pendingKV[k]; }));
+  enqueue(() => persist(k).catch(kvErr).finally(() => { if (!--pendingKV[k]) delete pendingKV[k]; }));
 }
 const kvMeta = {}, kvParts = {}, pendingKV = {};
 const KVW = new Set();   // 要通知的頁面（window）
 function kvNotify(keys) {
   KVW.forEach((w) => {
-    try { if (w.closed) { KVW.delete(w); return; } w.dispatchEvent(new w.CustomEvent("kvchange", { detail: keys })); }
+    try {
+      if (w.closed) { KVW.delete(w); return; }
+      w.dispatchEvent(new w.CustomEvent("kvchange", { detail: keys }));
+      // 頁面自己不會即時更新、而且用到被改的資料：提示重新整理
+      if (!w.__kvLive && w.__kvRead && keys.some((k) => w.__kvRead.has(k))) kvBanner(w);
+    }
     catch (e) { KVW.delete(w); }
   });
+}
+function kvBanner(w) {
+  const d = w.document;
+  if (!d || !d.body || d.getElementById("kvsync")) return;
+  const b = d.createElement("div");
+  b.id = "kvsync";
+  b.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#4d4a47;color:#fff;border-radius:99px;padding:10px 16px;font:15px/1.4 sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:92vw";
+  b.innerHTML = '<span>🔄 其他帳號／裝置更新了資料</span><button type="button" style="border:0;border-radius:99px;padding:6px 14px;font:inherit;font-weight:700;background:#f3d27a;color:#4d4a47;cursor:pointer">重新整理</button>';
+  b.querySelector("button").onclick = () => w.location.reload();
+  d.body.appendChild(b);
+}
+// 每個頁面拿到自己的 KV，記下讀過哪些資料
+function kvFor(w) {
+  const read = (w.__kvRead = w.__kvRead || new Set());
+  return {
+    getItem(k) { read.add(k); return KV.getItem(k); },
+    setItem(k, v) { read.add(k); KV.setItem(k, v); },
+    removeItem(k) { KV.removeItem(k); }
+  };
+}
+let kvErrShown = 0;
+function kvErr(e) {
+  console.error(e);
+  if (Date.now() - kvErrShown < 60000) return;
+  kvErrShown = Date.now();
+  alert("⚠️ 資料沒有存到雲端（" + ((e && e.code) || "網路問題") + "）。\n請確認網路，或請管理者確認這個帳號的權限，然後再存一次。");
 }
 function kvAssemble(enc) {
   if (kvMeta[enc] == null) return null;
@@ -316,7 +347,7 @@ export function startApp() {
       alert("資料載入失敗，請重新整理或確認網路");
       return;
     }
-    window.KV = KV;
+    window.KV = kvFor(window);
     KVW.add(window);
     offerMigration();
     document.querySelectorAll('script[type="text/plain"][data-app]').forEach((s) => {
