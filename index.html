@@ -3149,6 +3149,7 @@ function offerMigration() {
         for (const k of pending) {
           cache[k] = localStorage.getItem(k) || "";
           await persist(k);
+          try { localStorage.removeItem(k); } catch (e) {}
         }
         bar.remove();
         alert("舊資料已上傳到雲端");
@@ -3175,6 +3176,8 @@ function offerMigration() {
           // 兩邊都先備份到雲端，確保不會因為選擇而遺失內容
           KV.setItem("bak:" + k + ":" + stamp(), useLocal ? cloudVal : local);
           if (useLocal) KV.setItem(k, local);
+          // 處理完就把這台的舊副本拿掉（兩邊都已備份），下次不會再跳出
+          try { localStorage.removeItem(k); } catch (e) {}
         }
         await queue;
         bar.remove();
