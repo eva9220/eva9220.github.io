@@ -171,31 +171,56 @@ async function persist(key) {
   nChunks[key] = parts.length;
 }
 
-async function preload() {
-  const snap = await getDocs(collection(db, "kv"));
-  const meta = {}, parts = {};
-  snap.forEach((d) => {
-    const id = d.id, data = d.data();
-    const h = id.lastIndexOf("#");
-    if (h < 0) meta[id] = data.n || 0;
-    else {
-      const enc = id.slice(0, h), i = +id.slice(h + 1);
-      (parts[enc] = parts[enc] || [])[i] = data.d || "";
-    }
+// 即時同步：第一次讀完全部資料後，繼續聽雲端的變化（別台裝置改了，這台馬上更新）
+function kvSave(k) {
+  pendingKV[k] = (pendingKV[k] || 0) + 1;
+  enqueue(() => persist(k).finally(() => { if (!--pendingKV[k]) delete pendingKV[k]; }));
+}
+const kvMeta = {}, kvParts = {}, pendingKV = {};
+const KVW = new Set();   // 要通知的頁面（window）
+function kvNotify(keys) {
+  KVW.forEach((w) => {
+    try { if (w.closed) { KVW.delete(w); return; } w.dispatchEvent(new w.CustomEvent("kvchange", { detail: keys })); }
+    catch (e) { KVW.delete(w); }
   });
-  Object.keys(meta).forEach((enc) => {
-    const key = decodeURIComponent(enc), arr = parts[enc] || [];
-    let s = "";
-    for (let i = 0; i < meta[enc]; i++) s += arr[i] || "";
-    cache[key] = s;
-    nChunks[key] = meta[enc];
+}
+function kvAssemble(enc) {
+  if (kvMeta[enc] == null) return null;
+  let s = "";
+  for (let i = 0; i < kvMeta[enc]; i++) s += (kvParts[enc] || [])[i] || "";
+  return s;
+}
+function preload() {
+  return new Promise((resolve, reject) => {
+    let first = true;
+    onSnapshot(collection(db, "kv"), (snap) => {
+      const changed = new Set();
+      snap.docChanges().forEach((ch) => {
+        const id = ch.doc.id, h = id.lastIndexOf("#"), enc = h < 0 ? id : id.slice(0, h);
+        changed.add(enc);
+        if (ch.type === "removed") { if (h < 0) delete kvMeta[enc]; else (kvParts[enc] = kvParts[enc] || [])[+id.slice(h + 1)] = ""; return; }
+        const data = ch.doc.data();
+        if (h < 0) kvMeta[enc] = data.n || 0;
+        else (kvParts[enc] = kvParts[enc] || [])[+id.slice(h + 1)] = data.d || "";
+      });
+      const keys = [];
+      changed.forEach((enc) => {
+        const key = decodeURIComponent(enc);
+        if (!first && pendingKV[key]) return;   // 這台正在存的，不要被舊的蓋掉
+        const s = kvAssemble(enc);
+        if (s === null) { if (Object.prototype.hasOwnProperty.call(cache, key)) { delete cache[key]; delete nChunks[key]; keys.push(key); } }
+        else if (cache[key] !== s) { cache[key] = s; nChunks[key] = kvMeta[enc]; keys.push(key); }
+      });
+      if (first) { first = false; resolve(); }
+      else if (keys.length) kvNotify(keys);
+    }, (e) => { if (first) { first = false; reject(e); } else console.error(e); });
   });
 }
 
 export const KV = {
   getItem(k) { return Object.prototype.hasOwnProperty.call(cache, k) ? cache[k] : null; },
-  setItem(k, v) { cache[k] = String(v); enqueue(() => persist(k)); },
-  removeItem(k) { delete cache[k]; enqueue(() => persist(k)); }
+  setItem(k, v) { cache[k] = String(v); kvSave(k); },
+  removeItem(k) { delete cache[k]; kvSave(k); }
 };
 
 // 找出這台裝置上的舊資料：
@@ -292,6 +317,7 @@ export function startApp() {
       return;
     }
     window.KV = KV;
+    KVW.add(window);
     offerMigration();
     document.querySelectorAll('script[type="text/plain"][data-app]').forEach((s) => {
       const el = document.createElement("script");

@@ -83,12 +83,19 @@ if(!L||!L.length){L=[EV0];KV.setItem("event:list",JSON.stringify(L))}
 // 之前先建好的預設活動（還沒改過設定）換成海報上的正式資料
 else L.forEach(function(e,k){if(e.id==="e20261220"&&e.name==="親子體驗日"&&e.sess.join()==="09:30–11:00"&&e.place==="初晴之森托嬰中心"){L[k]=Object.assign({},EV0,{cap:e.cap});KV.setItem("event:list",JSON.stringify(L))}});
 cur=L.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];
-var tm,dirty=false;function flush(){if(!dirty)return;clearTimeout(tm);dirty=false;KV.setItem("event:"+cur.id,JSON.stringify(D));$("st").textContent="✓ 已儲存"}
+var tm,dirty=false,DEL={};function flush(){if(!dirty)return;clearTimeout(tm);dirty=false;
+ // 存檔前先併入別台裝置新增的報名（避免舊畫面把別人剛登記的蓋掉）
+ var mg=0;try{var R0=JSON.parse(KV.getItem("event:"+cur.id)||"null");if(R0&&R0.rows){var hv={};D.rows.forEach(function(r){if(r&&r.id)hv[r.id]=1});R0.rows.forEach(function(r){if(r&&r.id&&!hv[r.id]&&!DEL[r.id]){D.rows.push(r);mg++}})}}catch(e){}
+ KV.setItem("event:"+cur.id,JSON.stringify(D));if(mg)setTimeout(render,0);$("st").textContent="✓ 已儲存"}
 function saveD(){$("st").textContent="儲存中…";dirty=true;clearTimeout(tm);tm=setTimeout(flush,300)}
 function saveL(){KV.setItem("event:list",JSON.stringify(L))}
 // 12/20 體驗日改成不限組數（只做一次，之後在設定裡改的不會被覆蓋）
 L.forEach(function(e){if(e.id==="e20261220"&&!e.capv){e.capv=1;if(+e.cap===10)e.cap=0;saveL()}});
 function loadD(){try{D=JSON.parse(KV.getItem("event:"+cur.id)||"null")}catch(e){D=null}if(!D||!D.rows)D={rows:[]}}
+// 別台裝置改了資料就重新載入；正在編輯或打字時，等打完再更新
+function busy(){if(ui.ed!=null||ui.editSet||ui.paste)return true;var a=document.activeElement;return!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest&&a.closest("#app")&&a.value)}
+var waitR=0;function remote(){clearTimeout(waitR);if(dirty||busy()){waitR=setTimeout(remote,1500);return}var id=cur&&cur.id;try{var L2=JSON.parse(KV.getItem("event:list")||"null");if(L2&&L2.length){L=L2;cur=L.filter(function(x){return x.id===id})[0]||cur}}catch(e){}loadD();render();$("st").textContent="↻ 已同步其他裝置的更新"}
+window.addEventListener("kvchange",function(e){var ks=e.detail||[];if(ks.indexOf("event:list")>-1||(cur&&ks.indexOf("event:"+cur.id)>-1))remote()});
 loadD();
 function dt(s){var p=String(s||"").split("-");return p.length<3?null:new Date(+p[0],+p[1]-1,+p[2])}
 function dLabel(s){var d=dt(s);return d?(d.getMonth()+1)+"/"+d.getDate()+"（"+WK[d.getDay()]+"）":""}
@@ -248,7 +255,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
   if(r3.vmk&&tyOf(r3)==="潛在客戶"){try{vSync(r3)}catch(x){}}ui.ed=null;saveD();ui.msg="✓ 已更新 "+(np||nph)+" 的報名資料"+(r3.vmk?"（參觀預約表也一起更新）":"");render();return}
  if(t.dataset.cp!=null){var txt=msgOf(D.rows[+t.dataset.cp]);var ok=function(){t.textContent="✓ 已複製";setTimeout(function(){t.textContent="📋 複製提醒訊息"},1500)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){prompt("請複製這段訊息",txt)});else prompt("請複製這段訊息",txt);return}
- if(t.dataset.del!=null){var r2=D.rows[+t.dataset.del];if(!confirm("刪除 "+(r2.p||r2.ph)+" 的報名？（只是不來的話，建議把狀態改成「取消」）"))return;D.rows.splice(+t.dataset.del,1);saveD();render();return}});
+ if(t.dataset.del!=null){var r2=D.rows[+t.dataset.del];if(!confirm("刪除 "+(r2.p||r2.ph)+" 的報名？（只是不來的話，建議把狀態改成「取消」）"))return;DEL[r2.id]=1;D.rows.splice(+t.dataset.del,1);saveD();render();return}});
 window.addEventListener("pagehide",flush);
 (function(){var Q=new URLSearchParams(location.search),e=Q.get("ev");if(e){var x=L.filter(function(v){return v.id===e})[0];if(x){cur=x;loadD()}}render();var pk=Q.get("print");if(pk){var nm=pk==="list"?"報名名單":"簽到表",pb=document.createElement("div");pb.className="pbar";pb.innerHTML='<button type="button" id="pgo">🖨️ 按這裡列印'+nm+'</button><span>（手機要按這個按鈕才會跳出列印）</span><a href="index.html#/event">← 回活動登記</a>';document.body.insertBefore(pb,document.body.firstChild);document.getElementById("pgo").onclick=function(){doPrint(pk)};if(!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))setTimeout(function(){doPrint(pk)},900)}})();
 })();
