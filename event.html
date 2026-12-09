@@ -149,14 +149,17 @@ function vOther(r){var out=[];vMonths().forEach(function(ym){vLoad(ym).rows.forE
 function isoOf(r){if(!r.by||!r.bm||!r.bd)return"";var y=+r.by;if(y<1000)y+=1911;return y+"-"+pad(+r.bm)+"-"+pad(+r.bd)}
 function rocOf(iso){var a=String(iso||"").split("-");return a.length<3?["","",""]:[String(+a[0]-1911),String(+a[1]),String(+a[2])]}
 // 把一筆報名寫進參觀預約表（體驗日當月）；已經有同一位家長就更新那一列
-function vSync(r){var ym=cur.date.slice(0,7),X=vLoad(ym),i=-1;
- if(r.vmk===ym&&X.rows[r.vi]&&(X.rows[r.vi].ev===cur.id))i=r.vi;
- // 只更新「這個活動」寫進去的那一列；同一位家長另外約的參觀（不同天）保留不動，活動另寫一列
- if(i<0)i=X.rows.findIndex(function(x){return x&&x.ev===cur.id&&((r.ph&&digits(x.ph)===digits(r.ph))||(r.p&&x.p===r.p))});
- if(i<0){i=X.rows.findIndex(function(x){return!x||!Object.keys(x).some(function(f){return x[f]})});if(i<0){i=X.rows.length;for(var j=0;j<10;j++)X.rows.push({})}}
+function sameFam(x,r){return!!x&&!!(x.p||x.ph)&&((r.ph&&digits(x.ph)&&digits(x.ph)===digits(r.ph))||(r.ln&&x.ln===r.ln)||(r.p&&x.p===r.p&&!(digits(x.ph)&&digits(r.ph))))}
+// 找這家人在參觀表的那一列（一家人只用一列；優先找一般參觀的那一列）
+function famRow(r){if(r.vmk&&r.vi!=null){var X=vLoad(r.vmk);if(sameFam(X.rows[r.vi],r))return{ym:r.vmk,i:r.vi}}var best=null;vMonths().forEach(function(ym){vLoad(ym).rows.forEach(function(x,i){if(sameFam(x,r)&&(!best||(best.ev&&!x.ev)))best={ym:ym,i:i,ev:!!x.ev}})});return best}
+// 把報名寫進參觀表：這家人已經有一列就併在那一列（日期不動，備註加 🎈），沒有才在活動當天新增一列
+function vSync(r){var ym=cur.date.slice(0,7),f=famRow(r),X,i,link=false;
+ if(f){X=vLoad(f.ym);i=f.i;link=!(f.ym===ym&&X.rows[i].ev===cur.id);ym=f.ym}
+ else{X=vLoad(ym);i=X.rows.findIndex(function(x){return!x||!Object.keys(x).some(function(k){return x[k]})});if(i<0){i=X.rows.length;for(var j=0;j<10;j++)X.rows.push({})}}
  var v=X.rows[i]||{},b=rocOf(r.b),dd=cur.date.split("-"),tm=(r.sess||"").match(/\d{1,2}:\d{2}/);
- v.p=r.p;v.ph=r.ph;if(r.ln)v.ln=r.ln;if(r.c)v.c=r.c;if(r.b){v.by=b[0];v.bm=b[1];v.bd=b[2]}
- v.vm=String(+dd[1]);v.vd=String(+dd[2]);if(tm)v.vt=tm[0];v.ev=cur.id;var tag="🎈"+cur.name;if(String(v.n1||"").indexOf(tag)<0)v.n1=((v.n1||"")+" "+tag).trim();
+ if(r.p)v.p=r.p;if(r.ph)v.ph=r.ph;if(r.ln)v.ln=r.ln;if(r.c)v.c=r.c;if(r.b){v.by=b[0];v.bm=b[1];v.bd=b[2]}
+ if(!link){v.vm=String(+dd[1]);v.vd=String(+dd[2]);if(tm)v.vt=tm[0];v.ev=cur.id}
+ var tag="🎈"+cur.name;if(String(v.n1||"").indexOf(tag)<0)v.n1=((v.n1||"")+" "+tag).trim();
  X.rows[i]=v;KV.setItem("visit:"+ym,JSON.stringify(X));r.vmk=ym;r.vi=i;return i}
 
 // 報名名單（列印用）：所有報名，依類別、場次排列，最上面是統計
@@ -173,17 +176,19 @@ function touchPdf(kind){var b=$(kind==="list"?"prl":"pr"),lb=b.textContent;b.tex
 function doPrint(kind){PK=kind;if(window.isTouchPrint&&isTouchPrint()){touchPdf(kind);return}if(window.top!==window){try{flush();var u=new URL("event.html?print="+kind+"&ev="+cur.id,window.top.location.href).href;setTimeout(function(){window.top.location.href=u},300);return}catch(e){}}if(kind==="list")prtList();else prt();window.print();setTimeout(function(){PK="sign";prt()},500)}
 
 // ===== 體驗日之後安排下一次參觀：寫進那個月的參觀預約登記表 =====
-function nxSync(r,d,t){var old=r.nx||null;
- if(!d){// 清空日期：把之前寫的那一列刪掉（確認是同一筆才刪）
-  if(old){var X0=vLoad(old.ym);if(X0.rows[old.vi]&&X0.rows[old.vi].nx===r.id){X0.rows[old.vi]={};KV.setItem("visit:"+old.ym,JSON.stringify(X0))}}delete r.nx;return}
- var ym=d.slice(0,7),X=vLoad(ym),i=-1;
- if(old&&old.ym===ym&&X.rows[old.vi]&&X.rows[old.vi].nx===r.id)i=old.vi;
- else if(old){var XO=vLoad(old.ym);if(XO.rows[old.vi]&&XO.rows[old.vi].nx===r.id){XO.rows[old.vi]={};KV.setItem("visit:"+old.ym,JSON.stringify(XO))}}
- if(i<0){i=X.rows.findIndex(function(x){return!x||!Object.keys(x).some(function(f){return x[f]})});if(i<0){i=X.rows.length;for(var j=0;j<10;j++)X.rows.push({})}}
- var v=X.rows[i]&&X.rows[i].nx===r.id?X.rows[i]:{},b=rocOf(r.b),dd=d.split("-");
- v.p=r.p;v.ph=r.ph;if(r.ln)v.ln=r.ln;if(r.c)v.c=r.c;if(r.b){v.by=b[0];v.bm=b[1];v.bd=b[2]}v.vm=String(+dd[1]);v.vd=String(+dd[2]);if(t)v.vt=t;else delete v.vt;v.nx=r.id;
- var tag="🔁 "+cur.name.split(/\s+/).pop()+"後再次參觀";if(String(v.n1||"").indexOf(tag)<0)v.n1=((v.n1||"")+" "+tag).trim();
- X.rows[i]=v;KV.setItem("visit:"+ym,JSON.stringify(X));r.nx={ym:ym,vi:i,d:d,t:t||""}}
+function nxSync(r,d,t){var old=r.nx||null,RX=/🔁[^再]*再次參觀/g;
+ // 舊做法另外寫的一列：先清掉
+ if(old&&!old.one){var XO=vLoad(old.ym);if(XO.rows[old.vi]&&XO.rows[old.vi].nx===r.id){XO.rows[old.vi]={};KV.setItem("visit:"+old.ym,JSON.stringify(XO))}old=null}
+ var tg=null;if(old&&old.one){var X1=vLoad(old.ym),x1=X1.rows[old.vi];if(x1&&x1.nx2&&x1.nx2.id===r.id)tg={ym:old.ym,i:old.vi}}
+ if(!tg)tg=famRow(r);
+ if(!d){if(tg){var XC=vLoad(tg.ym),xc=XC.rows[tg.i];if(xc&&xc.nx2&&xc.nx2.id===r.id){delete xc.nx2;xc.n1=String(xc.n1||"").replace(RX,"").replace(/\s+/g," ").trim();if(!xc.n1)delete xc.n1;KV.setItem("visit:"+tg.ym,JSON.stringify(XC))}}delete r.nx;return}
+ var dd=d.split("-"),lab="🔁"+(+dd[1])+"/"+(+dd[2])+(t?" "+t:"")+"再次參觀";
+ // 一家人一列：下次參觀記在同一列（備註＋提醒），不另開一列
+ if(tg){var X=vLoad(tg.ym),v=X.rows[tg.i];v.nx2={d:d,t:t||"",id:r.id};v.n1=(String(v.n1||"").replace(RX,"").trim()+" "+lab).trim();KV.setItem("visit:"+tg.ym,JSON.stringify(X));r.nx={ym:tg.ym,vi:tg.i,d:d,t:t||"",one:1};return}
+ // 參觀表還沒有這家人：在那天的月份新增一列
+ var ym=d.slice(0,7),X2=vLoad(ym),i=X2.rows.findIndex(function(x){return!x||!Object.keys(x).some(function(k){return x[k]})});if(i<0){i=X2.rows.length;for(var j=0;j<10;j++)X2.rows.push({})}
+ var b=rocOf(r.b),v2={p:r.p,ph:r.ph,vm:String(+dd[1]),vd:String(+dd[2]),nx:r.id};if(r.ln)v2.ln=r.ln;if(r.c)v2.c=r.c;if(r.b){v2.by=b[0];v2.bm=b[1];v2.bd=b[2]}if(t)v2.vt=t;v2.n1="🔁 "+cur.name.split(/\s+/).pop()+"後再次參觀";
+ X2.rows[i]=v2;KV.setItem("visit:"+ym,JSON.stringify(X2));r.nx={ym:ym,vi:i,d:d,t:t||""}}
 
 // ===== 匯入 Google 表單報名（下載成 .xlsx 或 .csv）=====
 function csvRows(t){var R=[],row=[],f="",q=false;for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);R.push(row);row=[];f=""}else f+=c}if(f||row.length){row.push(f);R.push(row)}return R}
