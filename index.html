@@ -158,6 +158,15 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 #mprt td.dh{background:#fdecec;color:#b5475b;font-weight:700;font-size:10.5pt}
 #mpo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#mpo>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,92vw);background:var(--bg);border-radius:22px;padding:16px}
 #mpo b.h{display:block;font-size:18px;margin-bottom:8px}#mpo button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 14px;margin:0 0 8px;font:inherit;font-size:15px;cursor:pointer}#mpo button small{display:block;color:var(--sub);font-size:12.5px}#mpo .fm{display:flex;gap:6px;margin-bottom:10px}#mpo .fm button{flex:1;text-align:center;font-size:13.5px;padding:8px 4px;margin:0;border-radius:999px}#mpo .fm button[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}#mpo button.x{text-align:center;color:var(--sub);background:none;border:0}
+#mprt.mo{width:194mm}#mprt.mo .pg{width:194mm;height:auto;display:block;overflow:visible}
+#mprt.mo h1,#mprt.dp h1{font-size:20pt}#mprt .cn{font-size:10pt}#mprt .cls b{font-size:17pt}#mprt .cls span{font-size:10pt}#mprt header img{height:15mm;width:15mm}
+#mprt .theme{font-size:10.5pt}#mprt .theme b{font-size:15pt}#mprt .tm{font-size:9.5pt}
+#mprt.mo thead th{font-size:12pt;padding:1.5mm}#mprt.mo th,#mprt.mo td{padding:2mm 2mm}#mprt.mo tbody td,#mprt.mo tbody th{height:46mm}#mprt.mo tbody tr{break-inside:avoid;page-break-inside:avoid}
+#mprt.mo .wn{font-size:13pt}#mprt.mo .wd{font-size:10pt}#mprt.mo .fc{font-size:12pt}#mprt.mo .bkk,#mprt.mo .sg{font-size:9.5pt;line-height:1.35;margin-top:1mm}
+#mprt.mo .dt{font-size:10pt}#mprt.mo .an{font-size:13pt;line-height:1.3;margin:.6mm 0 1.2mm}#mprt.mo .dm{font-size:9pt}#mprt.mo .cd{font-size:9pt}#mprt.mo .rs{font-size:9.5pt;line-height:1.35;margin-top:1mm}
+#mprt.mo .hn{font-size:13pt}#mprt.mo .hs{font-size:10pt}#mprt.mo .om{font-size:10pt}#mprt footer{font-size:9.5pt;margin-top:2.5mm;flex-wrap:wrap}
+#mprt .dpg .wkl{font-size:15pt}#mprt .dpg .inf{font-size:11.5pt}#mprt .dd{width:28mm;font-size:11pt}#mprt .dd b{font-size:16pt}#mprt .dpg .dm{font-size:9.5pt}
+#mprt .at{font-size:16pt}#mprt .il{font-size:11pt}#mprt .ax{font-size:13pt;line-height:1.65}#mprt .ar{font-size:11.5pt}#mprt td.dh{font-size:13pt}#mprt .dpg td{padding:3.5mm 3.5mm}
 .eb select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:14px}
 @media print{body.mp>*:not(#mprt){display:none!important}body.mp{background:#fff!important;background-image:none!important}body.mp #mprt{position:static;left:auto}body:not(.mp) #mprt{display:none!important}}
 
@@ -169,7 +178,7 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 
 <p class="meta">初晴之森托嬰中心 · 115年12月 · 週一身體動作／週二社會情緒／週三語言溝通／週四認知探索／週五生活自理</p>
 <div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="列印月份" style="display:none"></select><button id="mp">🖨️ 列印</button></div>
-<div id="mpo"><div><b class="h">🖨️ 列印／下載</b><div class="fm"><button data-f="p" aria-pressed="true">🖨️ 列印</button><button data-f="pdf" aria-pressed="false">📄 下載 PDF</button><button data-f="doc" aria-pressed="false">📝 下載 Word</button></div><b class="h" style="font-size:15px;margin-top:4px">要哪一種內容？</b><button data-k="m">📅 整月課程總表<small>一班一張（嫩芽／花曦／晴空），A4 橫式</small></button><button data-k="w">📖 本週詳細課程<small>每班一張，含指標、活動內容、教學資源，A4 直式</small></button><button data-k="a">📚 整月詳細課程<small>每班每週一張，A4 直式</small></button><button class="x" data-k="">取消</button></div></div>
+<div id="mpo"><div><b class="h">🖨️ 列印／下載</b><div class="fm"><button data-f="p" aria-pressed="true">🖨️ 列印</button><button data-f="pdf" aria-pressed="false">📄 下載 PDF</button><button data-f="doc" aria-pressed="false">📝 下載 Word</button></div><b class="h" style="font-size:15px;margin-top:4px">要哪一種內容？</b><button data-k="m">📅 整月課程總表<small>每班從新的一頁開始（嫩芽／花曦／晴空），A4 直式</small></button><button data-k="w">📖 本週詳細課程<small>每班分開，含指標、活動內容、教學資源，A4 直式</small></button><button data-k="a">📚 整月詳細課程<small>每班每週分開，A4 直式</small></button><button class="x" data-k="">取消</button></div></div>
 <div class="book" style="border-left-color:#eba890">🏡 <span id="thm">12</span>月主題：<b id="th"></b></div>
 <div class="book" id="ext" style="border-left-color:#9dbfae"></div>
 <div class="book">📖 本週繪本：<span id="bk">《快樂小寶貝》（小康軒「寶寶情緒小書」系列硬頁書，書店標示適讀 0–3 歲；同系列還有《傷心小娃娃》）</span></div>
@@ -408,7 +417,7 @@ function mDetail(ym,weeks){var WD="日一二三四五六",th=ED.theme[ym]||(wind
    '<div class="theme"><span class="tm">本月主題</span><b>'+mE(th||"—")+'</b></div>'+
    '<p class="wkl">第 '+(all.indexOf(w)+1)+' 週　'+(d0.getMonth()+1)+"/"+d0.getDate()+"–"+(f.getMonth()+1)+"/"+f.getDate()+(mFocus(w)?'<span>本週重點：'+mE(mFocus(w))+'</span>':'')+'</p>'+
    ((bk||info.song)?'<p class="inf">'+(bk?'📖 本週繪本：'+mE(bk):'')+(info.song?'　🎵 主題歌曲：'+mE(info.song):'')+'</p>':'')+
-   '<table><colgroup><col style="width:24mm"><col></colgroup><tbody>'+rows+'</tbody></table>'+
+   '<table><colgroup><col style="width:28mm"><col></colgroup><tbody>'+rows+'</tbody></table>'+
    '<footer><span>※ 課程會依寶寶狀況彈性調整</span><span>托育人員簽名：＿＿＿＿＿＿＿＿</span></footer></section>'})});return h}
 
 // 📝 下載 Word：用 Word 可開啟的 .doc（HTML 格式），表格可直接再編輯
@@ -443,14 +452,14 @@ function mWord(box,land,name){var c=box.cloneNode(true),logo=new URL("logo.png",
  var FMT="p";ov.onclick=function(e){var k=e.target.closest("button");if(k&&k.dataset.f){FMT=k.dataset.f;[].forEach.call(ov.querySelectorAll("[data-f]"),function(x){x.setAttribute("aria-pressed",x===k)});return}if(e.target===ov||(k&&!k.dataset.k)){ov.style.display="none";return}if(k){ov.style.display="none";go(k.dataset.k)}};
  async function go(kind){var b=document.getElementById("mp"),ym=sel.value||MK,box=document.getElementById("mprt");
   if(!box){box=document.createElement("div");box.id="mprt";document.body.appendChild(box)}
-  var land=kind==="m",ttl=(+ym.slice(0,4)-1911)+"年"+(+ym.slice(5))+"月";box.className=land?"":"dp";
+  var land=kind==="m",ttl=(+ym.slice(0,4)-1911)+"年"+(+ym.slice(5))+"月";box.className=land?"mo":"dp";
   box.innerHTML=land?mBuild(ym):mDetail(ym,kind==="w"?[WK]:mWeeks(ym));var nm=land?ttl+"課程活動表.pdf":(kind==="w"?ttl+"教學課程（"+WK.slice(5).replace("-","")+"週）.pdf":ttl+"教學課程（整月）.pdf");
   await Promise.all([].map.call(box.querySelectorAll("img"),function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r})}));
-  if(FMT==="doc"){mWord(box,land,nm.replace(/\.pdf$/,".doc"));return}
+  if(FMT==="doc"){mWord(box,false,nm.replace(/\.pdf$/,".doc"));return}
   if((FMT==="pdf"||(window.isTouchPrint&&isTouchPrint()))&&window.mkPdf){b.disabled=true;var t0=b.textContent;b.textContent="⏳ 製作 PDF 中…";document.body.classList.add("mp");
-   try{await mkPdf({el:box,name:nm,margin:8,land:land,cuts:land?".pg":".dpg",rows:land?"":"#mprt .dpg tr",scale:land?2:1.6,ww:1200,css:"#mprt{position:static!important;left:0!important}"})}catch(e){alert("PDF 製作失敗："+(e&&e.message||e))}
+   try{await mkPdf({el:box,name:nm,margin:8,land:false,cuts:land?".pg":".dpg",rows:land?"#mprt .pg tbody tr":"#mprt .dpg tr",scale:1.6,ww:1200,css:"#mprt{position:static!important;left:0!important}"})}catch(e){alert("PDF 製作失敗："+(e&&e.message||e))}
    finally{document.body.classList.remove("mp");b.disabled=false;b.textContent=t0}return}
-  var ps=document.createElement("style");ps.id="mpage";ps.textContent="@page{size:A4 "+(land?"landscape":"portrait")+";margin:8mm}";document.head.appendChild(ps);document.body.classList.add("mp");
+  var ps=document.createElement("style");ps.id="mpage";ps.textContent="@page{size:A4 portrait;margin:8mm}";document.head.appendChild(ps);document.body.classList.add("mp");
   var done=function(){document.body.classList.remove("mp");ps.remove();window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
   setTimeout(function(){window.print()},50)}})();
 loadWeek(WK);rnotes();
