@@ -147,6 +147,17 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 #mprt td.hol{background:#fdecec}#mprt .hn{font-weight:700;color:#b5475b;font-size:10pt;margin-top:1mm}#mprt .hs{font-size:7.5pt;color:#b5475b}
 #mprt td.out{background:#f1f1ef}#mprt .om{color:#aaa;font-size:8pt;margin-top:2mm}
 #mprt footer{display:flex;justify-content:space-between;gap:3mm;font-size:7.6pt;margin-top:1.5mm;color:#6f6a64}#mprt footer i{font-style:normal;border-radius:99px;padding:0 1.6mm;margin-left:1mm}
+#mprt.dp{width:194mm}
+#mprt .dpg{width:194mm;min-height:279mm;display:flex;flex-direction:column;break-after:page;page-break-after:always;background:#fff}#mprt .dpg:last-child{break-after:auto;page-break-after:auto}
+#mprt .dpg .wkl{font-size:12pt;font-weight:700;color:#4f6b45;margin:0 0 1.5mm}#mprt .dpg .wkl span{color:#a3582e;margin-left:2mm}
+#mprt .dpg .inf{font-size:9.5pt;margin:0 0 2mm;line-height:1.45}
+#mprt .dpg table{flex:0}#mprt .dpg td{padding:3mm 3mm}#mprt .dpg tr{break-inside:avoid;page-break-inside:avoid}
+#mprt .dd{background:#f7f9f4;width:24mm;text-align:center}#mprt .dd b{display:block;font-size:13pt;color:#4f6b45}#mprt .dd .dm{display:inline-block;margin-top:1mm}
+#mprt .at{font-size:13pt;font-weight:800;margin-bottom:1mm}#mprt .il{font-size:9pt;color:#4f6b45;margin:0 0 1.2mm}#mprt .il span{display:inline-block;background:#eef3ea;border-radius:1.5mm;padding:0 1.5mm;margin:0 1mm .6mm 0}
+#mprt .ax{font-size:11pt;line-height:1.6;margin-bottom:1.2mm}#mprt .ar{font-size:9.5pt;color:#6f6a64}#mprt .ar b{color:#a3582e;font-weight:700}
+#mprt td.dh{background:#fdecec;color:#b5475b;font-weight:700;font-size:10.5pt}
+#mpo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#mpo>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,92vw);background:var(--bg);border-radius:22px;padding:16px}
+#mpo b.h{display:block;font-size:18px;margin-bottom:8px}#mpo button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 14px;margin:0 0 8px;font:inherit;font-size:15px;cursor:pointer}#mpo button small{display:block;color:var(--sub);font-size:12.5px}#mpo button.x{text-align:center;color:var(--sub);background:none;border:0}
 .eb select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:14px}
 @media print{body.mp>*:not(#mprt){display:none!important}body.mp{background:#fff!important;background-image:none!important}body.mp #mprt{position:static;left:auto}body:not(.mp) #mprt{display:none!important}}
 
@@ -157,7 +168,8 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 <main>
 
 <p class="meta">初晴之森托嬰中心 · 115年12月 · 週一身體動作／週二社會情緒／週三語言溝通／週四認知探索／週五生活自理</p>
-<div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="列印月份" style="display:none"></select><button id="mp">🖨️ 列印整月</button></div>
+<div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="列印月份" style="display:none"></select><button id="mp">🖨️ 列印</button></div>
+<div id="mpo"><div><b class="h">🖨️ 列印哪一種？</b><button data-k="m">📅 整月課程總表<small>一班一張（嫩芽／花曦／晴空），A4 橫式</small></button><button data-k="w">📖 本週詳細課程<small>每班一張，含指標、活動內容、教學資源，A4 直式</small></button><button data-k="a">📚 整月詳細課程<small>每班每週一張，A4 直式</small></button><button class="x" data-k="">取消</button></div></div>
 <div class="book" style="border-left-color:#eba890">🏡 <span id="thm">12</span>月主題：<b id="th"></b></div>
 <div class="book" id="ext" style="border-left-color:#9dbfae"></div>
 <div class="book">📖 本週繪本：<span id="bk">《快樂小寶貝》（小康軒「寶寶情緒小書」系列硬頁書，書店標示適讀 0–3 歲；同系列還有《傷心小娃娃》）</span></div>
@@ -382,17 +394,36 @@ function mBuild(ym){var WD="日一二三四五六",th=ED.theme[ym]||(window.THEM
    '<div class="theme"><span class="tm">本月主題</span><b>'+mE(th||"—")+'</b>'+tl.join("")+'</div>'+
    '<table><colgroup><col style="width:17%"><col span="5" style="width:16.6%"></colgroup><thead><tr><th>週次／本週重點</th><th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<footer><span>領域：'+Object.keys(MDC).map(function(k){var c=MDC[k].split("|");return'<i style="background:'+c[0]+';color:'+c[1]+'">'+k+'</i>'}).join("")+'</span>'+(evs.length?'<span>'+mE(evs.join("　"))+'</span>':'')+'<span>※ 課程會依寶寶狀況彈性調整</span></footer></section>'}).join("")}
+
+function mDetail(ym,weeks){var WD="日一二三四五六",th=ED.theme[ym]||(window.THEME||{})[ym]||"",WI=(window.CURR&&CURR.WEEKINFO)||{},HOL=(window.CURR&&CURR.HOL)||{},all=Object.keys(window.CUR||{}).sort(),h="";
+ MCL.forEach(function(cl){weeks.forEach(function(w){var wd=mWeekData(w),W=wd.D[cl[2]]||[],sv=wd.S,info=WI[w]||{},d0=new Date(w+"T00:00:00"),f=new Date(d0),rows="";f.setDate(d0.getDate()+4);
+  var dy=new Date(d0);dy.setDate(d0.getDate()+2);var y=dy.getFullYear(),mo=dy.getMonth()+1,bk=(info.book||{})[cl[3]]||(info.book||{}).s||"";
+  for(var k=0;k<5;k++){var dt=new Date(d0);dt.setDate(d0.getDate()+k);var ds=mIso(dt),a=W[k]||[],lab='<b>'+(dt.getMonth()+1)+"/"+dt.getDate()+'</b>星期'+WD[dt.getDay()];
+   if(!a[2]){var hn=HOL[ds]||HOL[dt.getFullYear()+"-"+(dt.getMonth()+1)+"-"+dt.getDate()];rows+='<tr><td class="dd">'+lab+'</td><td class="dh">🎌 '+mE(a[0]||hn||"放假")+'・國定假日停托</td></tr>';continue}
+   var dc=(MDC[a[4]]||"#eee|#666").split("|"),cs=(sv&&sv[cl[2]]&&Array.isArray(sv[cl[2]][k])?sv[cl[2]][k]:String(a[1]||"").split("｜").map(function(x){return x.split(" ")[0]})).filter(Boolean);
+   rows+='<tr><td class="dd">'+lab+(a[4]?'<br><span class="dm" style="background:'+dc[0]+';color:'+dc[1]+'">'+mE(a[4])+'</span>':'')+'</td><td><div class="at">'+mE(a[0])+'</div>'+
+    (cs.length?'<div class="il">'+cs.map(function(c){return'<span>'+mE(c)+' '+mE(txt(c))+'</span>'}).join("")+'</div>':'')+
+    '<div class="ax">'+mE(a[2])+'</div>'+((a[3]||[]).length?'<div class="ar"><b>教學資源：</b>'+mE(a[3].join("、"))+'</div>':'')+'</td></tr>'}
+  h+='<section class="dpg"><header><img src="logo.png" alt=""><div class="tt"><div class="cn">臺南市私立初晴之森托嬰中心</div><h1>'+(y-1911)+' 年 '+mo+' 月　教學課程</h1></div><div class="cls"><b>'+cl[0]+'</b><span>'+cl[1]+'</span></div></header>'+
+   '<div class="theme"><span class="tm">本月主題</span><b>'+mE(th||"—")+'</b></div>'+
+   '<p class="wkl">第 '+(all.indexOf(w)+1)+' 週　'+(d0.getMonth()+1)+"/"+d0.getDate()+"–"+(f.getMonth()+1)+"/"+f.getDate()+(mFocus(w)?'<span>本週重點：'+mE(mFocus(w))+'</span>':'')+'</p>'+
+   ((bk||info.song)?'<p class="inf">'+(bk?'📖 本週繪本：'+mE(bk):'')+(info.song?'　🎵 主題歌曲：'+mE(info.song):'')+'</p>':'')+
+   '<table><colgroup><col style="width:24mm"><col></colgroup><tbody>'+rows+'</tbody></table>'+
+   '<footer><span>※ 課程會依寶寶狀況彈性調整</span><span>托育人員簽名：＿＿＿＿＿＿＿＿</span></footer></section>'})});return h}
 (function(){var sel=document.getElementById("mpm"),ms=mMonths();
  sel.innerHTML=ms.map(function(m){return'<option value="'+m+'"'+(m===MK?" selected":"")+'>'+(+m.slice(0,4)-1911)+"年"+(+m.slice(5))+'月</option>'}).join("");
  if(ms.length>1)sel.style.display="";
- document.getElementById("mp").onclick=async function(){var b=this,ym=sel.value||MK,box=document.getElementById("mprt");
+ var ov=document.getElementById("mpo");document.getElementById("mp").onclick=function(){if(EDIT){alert("請先按「完成編輯」再列印");return}ov.style.display="block"};
+ ov.onclick=function(e){var k=e.target.closest("button");if(e.target===ov||(k&&!k.dataset.k)){ov.style.display="none";return}if(k){ov.style.display="none";go(k.dataset.k)}};
+ async function go(kind){var b=document.getElementById("mp"),ym=sel.value||MK,box=document.getElementById("mprt");
   if(!box){box=document.createElement("div");box.id="mprt";document.body.appendChild(box)}
-  box.innerHTML=mBuild(ym);var nm=(+ym.slice(0,4)-1911)+"年"+(+ym.slice(5))+"月課程活動表.pdf";
+  var land=kind==="m",ttl=(+ym.slice(0,4)-1911)+"年"+(+ym.slice(5))+"月";box.className=land?"":"dp";
+  box.innerHTML=land?mBuild(ym):mDetail(ym,kind==="w"?[WK]:mWeeks(ym));var nm=land?ttl+"課程活動表.pdf":(kind==="w"?ttl+"教學課程（"+WK.slice(5).replace("-","")+"週）.pdf":ttl+"教學課程（整月）.pdf");
   await Promise.all([].map.call(box.querySelectorAll("img"),function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r})}));
   if(window.isTouchPrint&&isTouchPrint()&&window.mkPdf){b.disabled=true;var t0=b.textContent;b.textContent="⏳ 製作 PDF 中…";document.body.classList.add("mp");
-   try{await mkPdf({el:box,name:nm,margin:8,land:true,cuts:".pg",scale:2,ww:1200,css:"#mprt{position:static!important;left:0!important}"})}catch(e){alert("PDF 製作失敗："+(e&&e.message||e))}
+   try{await mkPdf({el:box,name:nm,margin:8,land:land,cuts:land?".pg":".dpg",rows:land?"":"#mprt .dpg tr",scale:land?2:1.6,ww:1200,css:"#mprt{position:static!important;left:0!important}"})}catch(e){alert("PDF 製作失敗："+(e&&e.message||e))}
    finally{document.body.classList.remove("mp");b.disabled=false;b.textContent=t0}return}
-  var ps=document.createElement("style");ps.id="mpage";ps.textContent="@page{size:A4 landscape;margin:8mm}";document.head.appendChild(ps);document.body.classList.add("mp");
+  var ps=document.createElement("style");ps.id="mpage";ps.textContent="@page{size:A4 "+(land?"landscape":"portrait")+";margin:8mm}";document.head.appendChild(ps);document.body.classList.add("mp");
   var done=function(){document.body.classList.remove("mp");ps.remove();window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
   setTimeout(function(){window.print()},50)}})();
 loadWeek(WK);rnotes();
