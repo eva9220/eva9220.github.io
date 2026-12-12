@@ -45,6 +45,7 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
 @media (max-width:560px){.grid{grid-template-columns:1fr}.sigs{grid-template-columns:1fr}}
 @media print{
   .top,.bar,.no-print,.note{display:none!important}
+  .sec{break-inside:avoid;page-break-inside:avoid}
   body{background:#fff}
   .sec{box-shadow:none;border:1px solid #999}
   main{max-width:none}
@@ -87,10 +88,11 @@ import { SF } from "./cloud.js";
 
 // ===== 設定：班級、老師、幼兒（之後新增班級或老師只要改這裡）=====
 const CLASSES = [
-  { name: "嫩芽班", teachers: ["陳慈敏"], kids: [{ id: "L01" }] }
+  { name: "嫩芽班", teachers: ["陳慈敏"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] }
 ];
 const TYPES = ["事假", "病假", "特休", "其他"];
 const KID_FIELDS = [
+  { k: "name", t: "text", l: "幼兒姓名" },
   { k: "meal", t: "radio", l: "飲食食慾狀況", o: ["正常", "量多", "量少"] },
   { k: "sleep", t: "radio", l: "睡眠狀況", o: ["淺睡", "深睡"] },
   { k: "allergy", t: "text", l: "過敏食物" },
@@ -240,9 +242,9 @@ function renderForm() {
       </div>
     </div>`;
 
-  const kids = c.kids.map((kid) => {
+  const kids = c.kids.map((kid, ki) => {
     const kd = (d.kids && d.kids[kid.id]) || {};
-    return `<div class="sec kid"><h2>幼兒 ${esc(kid.id)} 交接事項</h2><div class="grid">
+    return `<div class="sec kid"><h2>幼兒 ${ki + 1} 交接事項${kd.name ? "：" + esc(kd.name) : ""}</h2><div class="grid">
       ${KID_FIELDS.map((f) => {
         const p = `kids.${kid.id}.${f.k}`;
         const cls = f.t === "area" || f.t === "checks" || f.t === "radio" ? "full" : "";
