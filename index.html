@@ -1748,12 +1748,12 @@ function importRows(R){
 function msgOf(r){return(r.p||"家長")+"您好：\n提醒您報名了初晴之森托嬰中心「"+cur.name+"」\n📅 "+dLabel(cur.date)+" "+(r.sess||cur.sess[0]||"")+"\n📍 "+(cur.place||"")+(cur.note?"\n"+cur.note:"")+"\n期待與您和"+(r.c||"寶寶")+"見面！如需取消或更改請回覆告知，謝謝 😊"}
 // 簽到表：每個場次一頁，依班級分表，最後附現場報名空白表
 function prt(){var h="";cur.sess.forEach(function(s){var ALLR=D.rows.filter(function(r){return r.sess===s&&r.st!=="取消"}),tables="";
- // 公版（家長簽名用）：依月齡分表、不寫班名、不列電話與過敏；最後一張是現場報名空白表
- var PUBM=["0–11 個月","12–20 個月","21–36 個月","36 個月以上","未出生","未填出生日"];
- var G=CLN.map(function(c){return[c,ALLR.filter(function(r){return clsOf(r)===c}).sort(function(a,b){return TY.indexOf(tyOf(a))-TY.indexOf(tyOf(b))})]}).filter(function(g){return g[1].length});G.push([null,[]]);
+ // 公版（家長簽名用）：當天自由體驗，只有 0–11 個月要引導到嫩芽班，所以只分「0–11 個月」和「12 個月以上」；不寫班名、不列電話與過敏；最後一張是現場報名空白表
+ var PG=[["0–11 個月（由老師引導）","#4f7a35",[0]],["12 個月以上（自由體驗）","#35607f",[1,2,3]],["未出生","#9a7420",[4]],["未填出生日","#a0463a",[5]]];
+ var G=PG.map(function(p){return[p,ALLR.filter(function(r){return p[2].indexOf(clsIx(r))>-1}).sort(function(a,b){return TY.indexOf(tyOf(a))-TY.indexOf(tyOf(b))})]}).filter(function(g){return g[1].length});G.push([null,[]]);
  G.forEach(function(g){var c=g[0],R=g[1],n=c?R.length:(ALLR.length?6:12),rows="";
  for(var i=0;i<n;i++){var r=R[i];rows+='<tr><td class="c">'+(i+1)+'</td><td>'+(r?E(r.p)+(r.pc==="不同意"?'<br><small>📷✕ 不拍攝</small>':''):"")+'</td><td>'+(r?E(r.c)+(ageAt(r.b,cur.date)?'<br><small>'+E(ageAt(r.b,cur.date))+'</small>':''):"")+'</td><td class="c">'+(r?E(r.ad||0)+"／"+E(r.ch||0):"")+'</td><td></td></tr>'}
- tables+='<h2 style="font-size:12pt;margin:4mm 0 2mm'+(c?';color:'+c[3]:'')+'">'+(c?E(PUBM[CLN.indexOf(c)])+'　'+R.length+' 組':'✍️ 現場報名（請寫寶寶出生日）')+'</h2><table><colgroup><col style="width:7%"><col style="width:23%"><col style="width:27%"><col style="width:13%"><col></colgroup><tr><th>#</th><th>家長姓名</th><th>'+(c?'孩子姓名／年齡':'孩子姓名／出生日')+'</th><th>大人／小孩</th><th>簽到</th></tr>'+rows+'</table>'});
+ tables+='<h2 style="font-size:12pt;margin:4mm 0 2mm'+(c?';color:'+c[1]:'')+'">'+(c?E(c[0])+'　'+R.length+' 組':'✍️ 現場報名（請寫寶寶出生日）')+'</h2><table><colgroup><col style="width:7%"><col style="width:23%"><col style="width:27%"><col style="width:13%"><col></colgroup><tr><th>#</th><th>家長姓名</th><th>'+(c?'孩子姓名／年齡':'孩子姓名／出生日')+'</th><th>大人／小孩</th><th>簽到</th></tr>'+rows+'</table>'});
  h+='<div class="ps"><h1>初晴之森托嬰中心　'+E(cur.name)+'　簽到表</h1><p>'+E(cur.date.replace(/-/g,"/"))+'（'+(dt(cur.date)?WK[dt(cur.date).getDay()]:"")+'）　場次 '+E(s)+(cur.place?'　地點 '+E(cur.place):'')+'</p>'+tables+'</div>'});$("prt").innerHTML=h}
 document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="evsel"){flush();cur=L.filter(function(x){return x.id===t.value})[0];loadD();ui={sess:"",editSet:false,msg:""};render();return}
@@ -1761,7 +1761,7 @@ document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="q_ph"||t.id==="q_ln"||t.id==="q_p"){var f=vFind($("q_ph").value.trim(),$("q_p").value.trim(),$("q_ln").value.trim());if(!f){$("q_hint").textContent="";return}var vr=f.r;
   if(!$("q_p").value.trim()&&vr.p)$("q_p").value=vr.p;if(!$("q_ph").value.trim()&&vr.ph)$("q_ph").value=vr.ph;if(!$("q_ln").value.trim()&&vr.ln)$("q_ln").value=vr.ln;if(!$("q_c").value.trim()&&vr.c)$("q_c").value=vr.c;if(!$("q_b").value&&isoOf(vr))$("q_b").value=isoOf(vr);
   $("q_hint").textContent="🔗 已從參觀預約登記表（"+f.ym.replace("-","年")+"月 第 "+(f.i+1)+" 位）帶入資料";return}
- if(t.id==="q_b"){var qc=clsAt(t.value,cur.date);$("q_cls").innerHTML=qc?'活動當天 '+E(ageAt(t.value,cur.date))+'　→ 分在 '+clsTag(t.value):"";return}
+ if(t.id==="q_b"){var qc=clsAt(t.value,cur.date);$("q_cls").innerHTML=qc?'活動當天 '+E(ageAt(t.value,cur.date))+'　→ '+clsTag(t.value)+(qc===CL[0]?'　當天由老師引導到嫩芽班教室':qc===CL[1]||qc===CL[2]?'　當天自由體驗':''):"";return}
  if(t.name==="q_ty"){ui.ty=t.value;return}
  if(t.dataset.st!=null){D.rows[+t.dataset.st].st=t.value;saveD();render();return}
  if(t.dataset.ss!=null){D.rows[+t.dataset.ss].sess=t.value;saveD();render();return}});
