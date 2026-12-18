@@ -47,7 +47,7 @@ main{padding:0;max-width:none}
 .bar,.x,.adj,a,.sg button,#note,.hn,.ph span,#hint{display:none}
 .ph.mv{outline:0}
 .head{margin:0 0 2px;flex-wrap:nowrap}.head img{height:13mm}.head h1{font-size:18pt}
-.g{grid-template-columns:repeat(4,1fr);border:2px solid #000;border-bottom:0;margin:0}
+.g{grid-template-columns:24.5% 24.5% 25.5% 25.5%;border:2px solid #000;border-bottom:0;margin:0}
 .g label{white-space:nowrap;grid-column:span 2;border:0;border-right:2px solid #000;border-bottom:2px solid #000;font-size:10pt;padding:2px 6px}
 .g label:nth-child(2n){border-right:0}
 .g .w{order:4;grid-column:span 2;border-right:0}
@@ -56,19 +56,20 @@ main{padding:0;max-width:none}
 input[type=date]::-webkit-calendar-picker-indicator{display:none}
 .th{display:grid;grid-template-columns:13% 36% 51%;background:#e6f1ea;border:2px solid #000;border-bottom:0;font-weight:800;text-align:center;font-size:10pt}
 .th div{padding:3px;border-right:2px solid #000}.th div:last-child{border-right:0}
-.dom{display:grid;grid-template-columns:13% 36% 25.5% 25.5%;border:2px solid #000;border-bottom:0;margin:0;min-height:29mm;break-inside:avoid}
+.dom{display:grid;grid-template-columns:13% 36% 25.5% 25.5%;grid-template-rows:100%;border:2px solid #000;border-bottom:0;margin:0;height:36mm;break-inside:avoid}
 .dom .dh{grid-column:1;background:#fff;border:0;border-right:2px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10pt;padding:2px}
 .dh span{display:block;font-size:8pt;margin:0!important}
 .dom textarea,.box textarea{display:none}
 .pt{display:block;white-space:pre-wrap}
-.dom .pt{grid-column:2;border-right:2px solid #000;padding:3px 5px;font-size:8pt;line-height:1.35}
+.dom .pt{grid-column:2;border-right:2px solid #000;padding:3px 5px;font-size:8pt;line-height:1.35;overflow:hidden}
 .dom .ps{display:contents}
-.ph{border:0;border-right:2px solid #000;aspect-ratio:auto;min-height:29mm;cursor:default}
+.ph{border:0;border-right:2px solid #000;aspect-ratio:auto;height:100%;min-height:0;cursor:default}
 .ph:last-child{border-right:0}
 .box{display:grid;grid-template-columns:13% 1fr;border:2px solid #000;border-bottom:0;margin:0;break-inside:avoid}
 #fbbox{border-bottom:2px solid #000}
 .box .dh{grid-column:1;grid-row:1/span 3;background:#fff;border:0;border-right:2px solid #000;display:flex;align-items:center;justify-content:center;font-size:10pt}
-.box .pt{grid-column:2;min-height:15mm;padding:3px 6px;font-size:9pt}
+.box .pt{grid-column:2;height:16mm;overflow:hidden;padding:3px 6px;font-size:9pt}
+#fbbox .pt{height:12mm}
 .box .sg{grid-column:2;padding:0 6px 3mm;justify-content:flex-start;align-items:flex-end;min-height:20mm;font-size:10pt}
 }
 #mth{font-size:14px;color:#6f9a85;font-weight:700;margin:0 0 8px}
@@ -132,7 +133,15 @@ function save(){try{merge()}catch(e){}try{syncPt()}catch(e){}try{KV.setItem(KEY,
 var h="";DM.forEach(function(n,i){h+='<div class="dom"><div class="dh">'+n+'<span id="dd'+i+'" style="font-weight:400;margin-left:8px"></span></div><textarea data-k="t'+i+'" placeholder="適性發展活動內容"></textarea><div class="ps">'+['a','b'].map(function(c){return'<label class="ph" data-k="p'+i+c+'"><span>＋ 活動照片</span><input type="file" accept="image/*"></label>'}).join('')+'</div></div>'});
 document.getElementById("doms").innerHTML=h;
 document.querySelectorAll("textarea").forEach(function(t){var d=document.createElement("div");d.className="pt";t.after(d)});
-function syncPt(){document.querySelectorAll("textarea").forEach(function(t){if(t.nextElementSibling)t.nextElementSibling.textContent=t.value})}
+function syncPt(){document.querySelectorAll("textarea").forEach(function(t){if(t.nextElementSibling)t.nextElementSibling.textContent=t.value});fitPt()}
+// 列印時每格固定高度，文字太多就自動縮小字級，確保整份印在一張 A4
+function fitPt(){var m=document.getElementById("fitm");if(!m){m=document.createElement("div");m.id="fitm";m.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;box-sizing:border-box;word-break:break-all";document.body.appendChild(m)}
+ document.querySelectorAll(".pt").forEach(function(d){var dom=d.closest(".dom"),fb=d.closest("#fbbox");if(!dom&&!d.closest(".box"))return;
+  var w=dom?"71mm":"172mm",h=dom?"35mm":(fb?"12mm":"16mm"),pt=dom?8:9;m.style.width=w;m.style.padding=dom?"3px 5px":"3px 6px";m.style.lineHeight=dom?"1.35":"1.6";m.textContent=d.textContent;
+  m.style.height="auto";var lim=document.createElement("div");lim.style.height=h;m.after(lim);var H=lim.offsetHeight;lim.remove();
+  while(pt>5.5){m.style.fontSize=pt+"pt";if(m.offsetHeight<=H)break;pt-=0.5}
+  d.style.fontSize=pt<(dom?8:9)?pt+"pt":""})}
+window.addEventListener("beforeprint",function(){try{syncPt()}catch(e){}});
 var GK={"嫩芽班（0–11 個月）":"s1","花曦班（12–20 個月）":"h2","晴空班（21–36 個月）":"q","0–3 個月":"s1","4–6 個月":"s2","7–12 個月":"h1","13–18 個月":"h2","19–24 個月":"q"};
 ["kid","cls","tch","d1","d2"].forEach(function(k){if(!S.f[k]&&Q.get(k))S.f[k]=Q.get(k)});
 if(!S.f.age){var m=+Q.get("m");S.f.age=Q.get("age")||(m?(m<=11?"嫩芽班（0–11 個月）":m<=20?"花曦班（12–20 個月）":"晴空班（21–36 個月）"):"")}
