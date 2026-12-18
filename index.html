@@ -614,6 +614,8 @@ input,select,textarea{font:inherit;font-size:15px;color:var(--ink);border:0;back
 .ph{position:relative;aspect-ratio:4/3;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#888;font-size:14px;cursor:pointer;overflow:hidden}
 .ph:last-child{border-right:0}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .adj{position:absolute;left:4px;bottom:4px;z-index:2;border:0;border-radius:999px;padding:3px 10px;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.ph.mv img{touch-action:none;cursor:grab}.ph.mv{outline:3px solid #86ab98;outline-offset:-3px}.ph.mv .adj{background:#86ab98}
 .ph input{display:none}
 .x{position:absolute;top:4px;right:4px;z-index:2;border:0;border-radius:50%;width:26px;height:26px;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
 .box{border:2px solid var(--line);margin-bottom:10px}
@@ -631,7 +633,8 @@ button.b{border:1px solid #bbb;background:#fff;border-radius:999px;padding:6px 1
 @page{size:A4;margin:6mm}
 body{background:#fff;font-size:9pt}
 main{padding:0;max-width:none}
-.bar,.x,a,.sg button,#note,.hn,.ph span,#hint{display:none}
+.bar,.x,.adj,a,.sg button,#note,.hn,.ph span,#hint{display:none}
+.ph.mv{outline:0}
 .head{margin:0 0 2px;flex-wrap:nowrap}.head img{height:13mm}.head h1{font-size:18pt}
 .g{grid-template-columns:repeat(4,1fr);border:2px solid #000;border-bottom:0;margin:0}
 .g label{white-space:nowrap;grid-column:span 2;border:0;border-right:2px solid #000;border-bottom:2px solid #000;font-size:10pt;padding:2px 6px}
@@ -707,6 +710,7 @@ window.EXT=(window.CURR&&CURR.EXT)||{"家人愛我":"My Family|Finger Family|世
 (function(){try{var E=JSON.parse(KV.getItem("ccEdits"))||{};Object.keys(E.c||{}).forEach(function(k){var p=k.split("|"),w=(window.CUR||{})[p[0]],r=w&&w[p[1]]&&w[p[1]][+p[2]];if(r){r[0]=E.c[k].t;r[2]=E.c[k].x;r[3]=E.c[k].r}});Object.keys(E.theme||{}).forEach(function(m){window.THEME[m]=E.theme[m]})}catch(e){}})();
 var Q=new URLSearchParams(parent.__q||""),KEY="actRec:"+(Q.get("kid")||"")+":"+(Q.get("d1")||""),DM=["身體動作","社會情緒","語言溝通","認知探索","生活自理"],S={f:{},p:{},s:""};
 try{S=JSON.parse(KV.getItem(KEY))||S}catch(e){}
+S.o=S.o||{};
 function save(){try{syncPt()}catch(e){}try{KV.setItem(KEY,JSON.stringify(S))}catch(e){alert("儲存空間已滿，請先列印或清除部分照片")}}
 var h="";DM.forEach(function(n,i){h+='<div class="dom"><div class="dh">'+n+'<span id="dd'+i+'" style="font-weight:400;margin-left:8px"></span></div><textarea data-k="t'+i+'" placeholder="適性發展活動內容"></textarea><div class="ps">'+['a','b'].map(function(c){return'<label class="ph" data-k="p'+i+c+'"><span>＋ 活動照片</span><input type="file" accept="image/*"></label>'}).join('')+'</div></div>'});
 document.getElementById("doms").innerHTML=h;
@@ -739,10 +743,15 @@ function fill(force){var w=(window.CUR||{})[S.f.d1],r=w&&w[GK[S.f.age]],n=docume
 function dates(){var d=S.f.d1?new Date(S.f.d1+"T00:00:00"):null,W="日一二三四五六";for(var i=0;i<5;i++){var x=document.getElementById("dd"+i);if(d&&!isNaN(d)){var t=new Date(d);t.setDate(d.getDate()+i);x.textContent=(t.getMonth()+1)+"/"+t.getDate()+"（"+W[t.getDay()]+"）"}else x.textContent=""}}
 function refresh(){fill(false);dates();syncPt();var th=(window.THEME||{})[(S.f.d1||"").slice(0,7)];document.getElementById("mth").textContent=th?"本月主題：「"+th+"」":""}
 document.querySelectorAll("[data-k]:not(.ph)").forEach(function(e){var k=e.dataset.k;if(S.f[k])e.value=S.f[k];e.oninput=e.onchange=function(){S.f[k]=e.value;save();if(k=="age"||k=="d1")refresh();else if(k[0]=="t"&&k.length==2){e.style.height="auto";e.style.height=Math.max(110,e.scrollHeight+4)+"px"}}});
-function show(l,u){var o=l.querySelector("img"),x=l.querySelector(".x");if(o)o.remove();if(x)x.remove();l.querySelector("span").style.display=u?"none":"";
- if(!u)return;var i=new Image();i.src=u;l.appendChild(i);var b=document.createElement("button");b.className="x";b.textContent="✕";b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();delete S.p[l.dataset.k];show(l,"");save()};l.appendChild(b)}
-document.querySelectorAll(".ph").forEach(function(l){var k=l.dataset.k;if(S.p[k])show(l,S.p[k]);
- l.querySelector("input").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,800/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);S.p[k]=c.toDataURL("image/jpeg",.7);show(l,S.p[k]);save()};m.src=r.result};r.readAsDataURL(f);this.value=""}});
+function show(l,u){var k=l.dataset.k;l.querySelectorAll("img,.x,.adj").forEach(function(e){e.remove()});l.classList.remove("mv");l.querySelector("span").style.display=u?"none":"";
+ if(!u)return;var i=new Image();i.src=u;i.draggable=false;i.style.objectPosition=S.o[k]||"50% 50%";l.appendChild(i);var b=document.createElement("button");b.className="x";b.textContent="✕";b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();delete S.p[k];delete S.o[k];show(l,"");save()};l.appendChild(b);
+ var a=document.createElement("button");a.className="adj";a.textContent="✥ 調整位置";a.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var on=l.classList.toggle("mv");a.textContent=on?"✓ 完成":"✥ 調整位置";if(!on)save()};l.appendChild(a);
+ var st=null;i.onpointerdown=function(e){if(!l.classList.contains("mv"))return;e.preventDefault();var p=(S.o[k]||"50% 50%").split(" ").map(parseFloat);st={x:e.clientX,y:e.clientY,px:p[0],py:p[1]};try{i.setPointerCapture(e.pointerId)}catch(_){}};
+ i.onpointermove=function(e){if(!st)return;e.preventDefault();var bw=l.clientWidth,bh=l.clientHeight,nw=i.naturalWidth,nh=i.naturalHeight,z=Math.max(bw/nw,bh/nh),ow=nw*z-bw,oh=nh*z-bh,
+  x=ow>1?st.px-(e.clientX-st.x)/ow*100:50,y=oh>1?st.py-(e.clientY-st.y)/oh*100:50;x=Math.max(0,Math.min(100,x));y=Math.max(0,Math.min(100,y));S.o[k]=x.toFixed(1)+"% "+y.toFixed(1)+"%";i.style.objectPosition=S.o[k]};
+ i.onpointerup=i.onpointercancel=function(){if(st){st=null;save()}}}
+document.querySelectorAll(".ph").forEach(function(l){var k=l.dataset.k;if(S.p[k])show(l,S.p[k]);l.addEventListener("click",function(e){if(l.classList.contains("mv"))e.preventDefault()});
+ l.querySelector("input").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,800/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);S.p[k]=c.toDataURL("image/jpeg",.7);delete S.o[k];show(l,S.p[k]);save()};m.src=r.result};r.readAsDataURL(f);this.value=""}});
 refresh();
 document.getElementById("rf").onclick=function(){if(confirm("要用課程內容覆蓋目前五個領域的文字嗎？"))fill(true)};
 
@@ -759,6 +768,7 @@ function zipDocx(files){var P=[],C=[],off=0,en=new TextEncoder();
  return new Blob(P.concat(C,[new Uint8Array(e.buffer)]),{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
 async function mkDocx(){
  var X=function(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")},media=[],idn=0,RL='';
+ function crop(u,pos){return new Promise(function(r){if(!u)return r("");var i=new Image();i.onload=function(){var R=4/3,w=i.naturalWidth,h=i.naturalHeight,cw=w,ch=h;if(w/h>R)cw=h*R;else ch=w/R;var p=(pos||"50% 50%").split(" ").map(parseFloat),c=document.createElement("canvas");c.width=Math.round(cw);c.height=Math.round(ch);c.getContext("2d").drawImage(i,(w-cw)*p[0]/100,(h-ch)*p[1]/100,cw,ch,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.85))};i.onerror=function(){r(u)};i.src=u})}
  function load(u){return new Promise(function(r){var i=new Image();i.onload=function(){r([i.naturalWidth,i.naturalHeight])};i.onerror=function(){r(null)};i.src=u})}
  async function im(u,cm){if(!u||u.indexOf("data:")!==0)return"";var d=await load(u),m=u.match(/^data:image\/(\w+);base64,(.*)$/);if(!d||!m)return"";idn++;var ext=m[1]==="jpeg"?"jpg":m[1],bin=atob(m[2]),u8=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
   media.push({n:"word/media/image"+idn+"."+ext,d:u8});RL+='<Relationship Id="rId'+idn+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+idn+'.'+ext+'"/>';
@@ -774,7 +784,7 @@ async function mkDocx(){
  rows+=row(cell(6300,para(run("班級："+fv("cls"),20)),{span:2})+cell(4700,para(run("活動日期："+fv("d1")+" ～ "+fv("d2"),20)),{span:2}),420);
  rows+=row(cell(11000,para(run("引導者："+fv("tch"),20)),{span:4}),420);
  rows+=row(cell(1400,para(run("發展領域",20,true),"center"),{shd:SH})+cell(4900,para(run("適性發展活動",20,true),"center"),{shd:SH})+cell(4700,para(run("活動照片",20,true),"center"),{shd:SH,span:2}),400);
- for(var i=0;i<5;i++){var a=await im(S.p["p"+i+"a"],3.4),b=await im(S.p["p"+i+"b"],3.4);
+ for(var i=0;i<5;i++){var a=await im(await crop(S.p["p"+i+"a"],S.o["p"+i+"a"]),3.4),b=await im(await crop(S.p["p"+i+"b"],S.o["p"+i+"b"]),3.4);
   rows+=row(cell(1400,para(run(DM[i],18,true),"center")+para(run(document.getElementById("dd"+i).textContent,16),"center"))+cell(4900,para(run(fv("t"+i),16)),{va:"top"})+cell(2350,para(a,"center"))+cell(2350,para(b,"center")),1500)}
  rows+=row(cell(1400,para(run("活動省思",18,true),"center"))+cell(9600,para(run(fv("ref"),18)),{span:3,va:"top"}),700);
  rows+=row(cell(1400,para(run("家長反饋",18,true),"center"))+cell(9600,para(run(fv("fb"),18))+para("")+para("")+para(run("家長簽名：＿＿＿＿＿＿＿＿＿＿＿＿",20),"right"),{span:3,va:"top"}),1100);
