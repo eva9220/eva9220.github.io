@@ -49,10 +49,10 @@ button.b{border:1px solid #bbb;background:#fff;border-radius:999px;padding:6px 1
 #prt .c{text-align:center}#prt .s{font-size:8pt}
 #prt .tt{vertical-align:top;padding:1mm 1.5mm}
 #prt .tx{white-space:pre-wrap;word-break:break-all;line-height:1.35;overflow:hidden}
-#prt .dm .tx{height:34.5mm}#prt .rf .tx{height:15mm}#prt .fb .tx{height:12mm}
-#prt td.pp{padding:0}#prt .pb{height:36.5mm;position:relative;overflow:hidden}
+#prt .dm .tx{height:30.5mm}#prt .rf .tx{height:15mm}#prt .fb .tx{height:12mm}
+#prt td.pp{padding:0}#prt .pb{height:32.5mm;position:relative;overflow:hidden}
 #prt .pb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-#prt .sgn{height:16mm;display:flex;align-items:flex-end;font-weight:700;font-size:10pt;padding-bottom:2mm}#tch::placeholder{color:transparent}#mth{font-size:10pt;color:#000;margin:0 0 3px}
+#prt .sgn{height:14mm;display:flex;align-items:flex-end;font-weight:700;font-size:10pt;padding-bottom:2mm}#tch::placeholder{color:transparent}#mth{font-size:10pt;color:#000;margin:0 0 3px}
 @page{size:A4;margin:6mm}
 body{background:#fff;font-size:9pt}
 main{padding:0;max-width:none}
@@ -155,7 +155,7 @@ function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  +'<tr class="f"><td colspan="2"><b>班級</b>　'+E(v("cls"))+'</td><td colspan="2"><b>活動日期</b>　'+fd(v("d1"))+'　～　'+fd(v("d2"))+'</td></tr>'
  +'<tr class="f"><td colspan="4"><b>引導者</b>　'+E(v("tch"))+'</td></tr>'
  +'<tr class="hd"><td>發展領域</td><td>適性發展活動</td><td colspan="2">活動照片</td></tr>';
- for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt"><div class="tx" data-w="67" data-h="34.5" data-f="8">'+E(v("t"+i))+'</div></td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
+ for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt"><div class="tx" data-w="67" data-h="30.5" data-f="8">'+E(v("t"+i))+'</div></td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
  h+='<tr class="rf"><td class="c"><b>活動省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="168" data-h="15" data-f="9">'+E(v("ref"))+'</div></td></tr>'
  +'<tr class="fb"><td class="c"><b>家長反饋</b></td><td colspan="3" class="tt"><div class="tx" data-w="168" data-h="12" data-f="9">'+E(v("fb"))+'</div><div class="sgn">家長簽名：</div></td></tr></table>';
  P.innerHTML=h;
