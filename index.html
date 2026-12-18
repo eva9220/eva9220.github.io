@@ -486,6 +486,7 @@ h2{font-size:16px;margin:20px 0 10px;display:flex;align-items:center;gap:8px;bor
 h2 span{flex:1}
 h2 button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;color:var(--ink);cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.c .kt{display:block;font-size:12px;color:#9a8f86}.c .mv{display:inline-block;margin-top:6px;border:1.5px solid #d99a7e;color:#c0765a;border-radius:999px;padding:2px 10px;font-size:12px;background:#fff}
 .c{position:relative;background:#fff;border:2px solid #f1e6da;border-radius:24px;padding:12px 6px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
 .c.on{background:#fdeee4;border-color:var(--o)}
 .av{width:44px;height:44px;border-radius:50%;background:var(--o);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px}
@@ -552,10 +553,10 @@ function cls(m){var C=(window.CURR&&CURR.CLASSES)||[["嫩芽班",0,11],["花曦�
 function rend(){
  $("tg").className="grid"+(document.body.classList.contains("edit")?"":"");
  $("tg").innerHTML=T.map(function(n,i){return'<button class="c'+(n===ST.t?' on':'')+'" data-t="'+i+'"><span class="x" data-dt="'+i+'">✕</span><div class="av">'+n.slice(-1)+'</div><b>'+n+'</b></button>'}).join("")+'<button class="c add" id="at">＋<small>新增人員</small></button>';
- $("kt").textContent="幼兒名冊"+(ST.t&&!ST.all?"　"+ST.t:"　全部幼兒");
+ $("kt").textContent="幼兒名冊"+(ST.t&&!ST.all?"　"+ST.t+" 負責":"　全部幼兒");$("all").textContent=ST.all&&ST.t?"只看 "+ST.t+" 負責":"看全部幼兒";
  var list=K.map(function(k,i){k.i=i;return k}).filter(function(k){return ST.all||!ST.t||k.t===ST.t});
  var now=new Date();
- $("kg").innerHTML=list.map(function(k){var m=mon(k.b,now);return'<button class="c'+(ST.k===k.i?' on':'')+'" data-k="'+k.i+'"><span class="x" data-dk="'+k.i+'">✕</span><div class="av">'+k.n.slice(0,1)+'</div><b>'+k.n+'</b><small>'+m+' 個月・'+cls(m).replace("班","")+'</small></button>'}).join("")+'<button class="c add" id="ak">＋<small>新增幼兒</small></button>';
+ $("kg").innerHTML=list.map(function(k){var m=mon(k.b,now);return'<button class="c'+(ST.k===k.i?' on':'')+'" data-k="'+k.i+'"><span class="x" data-dk="'+k.i+'">✕</span><div class="av">'+k.n.slice(0,1)+'</div><b>'+k.n+'</b><small>'+m+' 個月・'+cls(m).replace("班","")+'</small>'+(ST.all||!ST.t?'<small class="kt">'+(k.t&&T.indexOf(k.t)>-1?'👤 '+k.t:'👤 未指定')+'</small>':'')+(ST.all&&ST.t&&k.t!==ST.t?'<span class="mv" data-mv="'+k.i+'">改給 '+ST.t+'</span>':'')+'</button>'}).join("")+'<button class="c add" id="ak">＋<small>新增幼兒</small></button>';
  $("kh").textContent=!ST.t?"請先點選托育人員。":(list.length?"":"這位托育人員還沒有幼兒，請按「新增幼兒」，或按「看全部幼兒」。");
  var kid=ST.k!=null?K[ST.k]:null;$("wt").textContent=kid?"📅 "+kid.n+" 的週記錄":"📅 週記錄";
  var ms=Object.keys(TH);if(!$("mo").options.length)$("mo").innerHTML=ms.map(function(m){var p=m.split("-");return'<option value="'+m+'">'+(+p[0]-1911)+'年'+(+p[1])+'月　'+TH[m]+'</option>'}).join("");
@@ -568,19 +569,25 @@ function rend(){
   d.setDate(d.getDate()+7)}
  $("wg").innerHTML=out;
 }
+// 多人共用：修改名單前先讀雲端最新名單，避免兩台裝置同時新增時互相蓋掉
+function fresh(){K=ld("ccKids",K);T=ld("staffRoster",T)}
+function kix(o){for(var i=0;i<K.length;i++)if(K[i].n===o.n&&K[i].b===o.b)return i;return -1}
+window.__kvLive=true;
+window.addEventListener("kvchange",function(e){var d=e.detail||[];if(d.indexOf("ccKids")<0&&d.indexOf("staffRoster")<0&&!d.some(function(k){return k.indexOf("actRec:")===0}))return;var cur=ST.k!=null?K[ST.k]:null;fresh();if(cur){var j=kix(cur);ST.k=j<0?null:j}rend()});
 document.body.onclick=function(e){var t=e.target,c=t.closest("[data-dt],[data-dk],[data-t],[data-k],[data-w],#at,#ak");
  if(t.id==="ed"){document.body.classList.toggle("edit");document.querySelectorAll(".x").forEach(function(x){x.style.display=document.body.classList.contains("edit")?"block":"none"});return}
- if(t.id==="all"){ST.all=!ST.all;$("all").textContent=ST.all?"只看我的幼兒":"看全部幼兒";rend();return}
- if(t.id==="ta"){var v=$("tn").value.trim();if(v&&T.indexOf(v)<0){T.push(v);sv("staffRoster",T);ST.t=v}$("tn").value="";$("ft").classList.remove("show");rend();return}
- if(t.id==="ka"){var nm=$("kn").value.trim(),b=$("kb").value;if(!nm||!b){alert("請輸入姓名與出生日期");return}K.push({n:nm,b:b,t:ST.t});sv("ccKids",K);ST.k=K.length-1;$("kn").value=$("kb").value="";$("fk").classList.remove("show");rend();return}
+ if(t.id==="all"){ST.all=!ST.all;if(!ST.all&&ST.k!=null&&K[ST.k]&&K[ST.k].t!==ST.t)ST.k=null;rend();return}
+ if(t.dataset&&t.dataset.mv!==undefined){e.stopPropagation();var kk=K[+t.dataset.mv];if(kk&&ST.t&&confirm("要把「"+kk.n+"」改為「"+ST.t+"」負責的幼兒嗎？")){fresh();var j=kix(kk);if(j>-1){K[j].t=ST.t;sv("ccKids",K)}rend()}return}
+ if(t.id==="ta"){var v=$("tn").value.trim();if(v){fresh()}if(v&&T.indexOf(v)<0){T.push(v);sv("staffRoster",T);ST.t=v}$("tn").value="";$("ft").classList.remove("show");rend();return}
+ if(t.id==="ka"){var nm=$("kn").value.trim(),b=$("kb").value;if(!nm||!b){alert("請輸入姓名與出生日期");return}fresh();K.push({n:nm,b:b,t:ST.t});sv("ccKids",K);ST.k=K.length-1;$("kn").value=$("kb").value="";$("fk").classList.remove("show");rend();return}
  if(!c)return;
  if(c.id==="at"){$("ft").classList.add("show");$("tn").focus();return}
  if(c.id==="ak"){if(!ST.t){alert("請先點選托育人員");return}$("fk").classList.add("show");$("kn").focus();return}
- if(c.dataset.dt!==undefined){e.stopPropagation();if(confirm("要把「"+T[+c.dataset.dt]+"」從名單移除嗎？")){T.splice(+c.dataset.dt,1);sv("staffRoster",T);ST.t="";rend()}return}
- if(c.dataset.dk!==undefined){e.stopPropagation();var kk=K[+c.dataset.dk];if(confirm("要把「"+kk.n+"」從名冊移除嗎？")){K.splice(+c.dataset.dk,1);sv("ccKids",K);ST.k=null;rend()}return}
+ if(c.dataset.dt!==undefined){e.stopPropagation();var tn=T[+c.dataset.dt];if(confirm("要把「"+tn+"」從名單移除嗎？")){fresh();if(T.indexOf(tn)>-1)T.splice(T.indexOf(tn),1);sv("staffRoster",T);ST.t="";rend()}return}
+ if(c.dataset.dk!==undefined){e.stopPropagation();var kk=K[+c.dataset.dk];if(confirm("要把「"+kk.n+"」從名冊移除嗎？")){fresh();var j=kix(kk);if(j>-1)K.splice(j,1);sv("ccKids",K);ST.k=null;rend()}return}
  if(c.dataset.t!==undefined){ST.t=T[+c.dataset.t];ST.k=null;rend();return}
  if(c.dataset.k!==undefined){ST.k=+c.dataset.k;rend();$("wt").scrollIntoView({behavior:"smooth"});return}
- if(c.dataset.w!==undefined){if(ST.k==null){alert("請先點選幼兒");return}var kid=K[ST.k],w=c.dataset.w.split("|"),m=mon(kid.b,pd(w[0])),q=new URLSearchParams({kid:kid.n,cls:cls(m),tch:ST.t,d1:w[0],d2:w[1],m:m});parent.__go("activity-record","?"+q.toString())}};
+ if(c.dataset.w!==undefined){if(ST.k==null){alert("請先點選幼兒");return}var kid=K[ST.k],w=c.dataset.w.split("|"),m=mon(kid.b,pd(w[0])),q=new URLSearchParams({kid:kid.n,cls:cls(m),tch:ST.t,d1:w[0],d2:w[1],m:m});location.href="activity-record.html?"+q.toString()}};
 $("mo").onchange=function(){ST.mo=this.value;rend()};
 rend();
 <\/script>
@@ -711,7 +718,13 @@ window.EXT=(window.CURR&&CURR.EXT)||{"家人愛我":"My Family|Finger Family|世
 var Q=new URLSearchParams(parent.__q||""),KEY="actRec:"+(Q.get("kid")||"")+":"+(Q.get("d1")||""),DM=["身體動作","社會情緒","語言溝通","認知探索","生活自理"],S={f:{},p:{},s:""};
 try{S=JSON.parse(KV.getItem(KEY))||S}catch(e){}
 S.o=S.o||{};
-function save(){try{syncPt()}catch(e){}try{KV.setItem(KEY,JSON.stringify(S))}catch(e){alert("儲存空間已滿，請先列印或清除部分照片")}}
+// 多人同時編輯：存檔前先合併雲端最新內容，只覆蓋「這台裝置有動過」的欄位與照片，避免蓋掉別人剛上傳的照片
+var TF={},TP={};
+function merge(){var C=null;try{C=JSON.parse(KV.getItem(KEY))}catch(e){}if(!C)return false;var ch=false;C.f=C.f||{};C.p=C.p||{};C.o=C.o||{};
+ Object.keys(C.f).forEach(function(k){if(!TF[k]&&S.f[k]!==C.f[k]){S.f[k]=C.f[k];ch=true}});
+ Object.keys(C.p).concat(Object.keys(S.p)).forEach(function(k){if(TP[k])return;if(C.p[k]!==S.p[k]||C.o[k]!==S.o[k]){if(C.p[k])S.p[k]=C.p[k];else delete S.p[k];if(C.o[k])S.o[k]=C.o[k];else delete S.o[k];ch=true}});
+ return ch}
+function save(){try{merge()}catch(e){}try{syncPt()}catch(e){}try{KV.setItem(KEY,JSON.stringify(S))}catch(e){alert("儲存空間已滿，請先列印或清除部分照片")}}
 var h="";DM.forEach(function(n,i){h+='<div class="dom"><div class="dh">'+n+'<span id="dd'+i+'" style="font-weight:400;margin-left:8px"></span></div><textarea data-k="t'+i+'" placeholder="適性發展活動內容"></textarea><div class="ps">'+['a','b'].map(function(c){return'<label class="ph" data-k="p'+i+c+'"><span>＋ 活動照片</span><input type="file" accept="image/*"></label>'}).join('')+'</div></div>'});
 document.getElementById("doms").innerHTML=h;
 document.querySelectorAll("textarea").forEach(function(t){var d=document.createElement("div");d.className="pt";t.after(d)});
@@ -724,7 +737,7 @@ if(!ROS)ROS=["陳巧芳","吳婉寧","梁欣萍","徐華家","柯楷倫","周香
 function addR(n){n=(n||"").trim();if(n&&ROS.indexOf(n)<0)ROS.push(n)}
 (Q.get("staff")||"").split(",").forEach(addR);function sel(){return(S.f.tch||"").split("、").filter(Boolean)}sel().forEach(addR);
 function saveR(){try{KV.setItem("staffRoster",JSON.stringify(ROS))}catch(e){}}
-function setT(a){S.f.tch=a.join("、");document.getElementById("tch").value=S.f.tch;save()}
+function setT(a){TF.tch=1;S.f.tch=a.join("、");document.getElementById("tch").value=S.f.tch;save()}
 function drawS(){var c=sel(),h='<div class="sh-h"><b>選擇引導者（可多選）</b><button class="b" id="sc">完成</button></div>';
  ROS.forEach(function(n,i){h+='<div class="srow"><button class="row'+(c.indexOf(n)>-1?' on':'')+'" data-n="'+i+'">'+n+'</button><button class="del" data-d="'+i+'" aria-label="從名單移除">✕</button></div>'});
  h+='<div class="srow"><input id="nn" placeholder="新增人員姓名"><button class="b" id="na">＋ 新增</button></div>';document.getElementById("sh").innerHTML=h}
@@ -742,17 +755,22 @@ function fill(force){var w=(window.CUR||{})[S.f.d1],r=w&&w[GK[S.f.age]],n=docume
  n.textContent=r?"已從教學課程帶入本週活動，可直接修改。":"此週或此月齡尚未排入教學課程，請自行填寫。"}
 function dates(){var d=S.f.d1?new Date(S.f.d1+"T00:00:00"):null,W="日一二三四五六";for(var i=0;i<5;i++){var x=document.getElementById("dd"+i);if(d&&!isNaN(d)){var t=new Date(d);t.setDate(d.getDate()+i);x.textContent=(t.getMonth()+1)+"/"+t.getDate()+"（"+W[t.getDay()]+"）"}else x.textContent=""}}
 function refresh(){fill(false);dates();syncPt();var th=(window.THEME||{})[(S.f.d1||"").slice(0,7)];document.getElementById("mth").textContent=th?"本月主題：「"+th+"」":""}
-document.querySelectorAll("[data-k]:not(.ph)").forEach(function(e){var k=e.dataset.k;if(S.f[k])e.value=S.f[k];e.oninput=e.onchange=function(){S.f[k]=e.value;save();if(k=="age"||k=="d1")refresh();else if(k[0]=="t"&&k.length==2){e.style.height="auto";e.style.height=Math.max(110,e.scrollHeight+4)+"px"}}});
+document.querySelectorAll("[data-k]:not(.ph)").forEach(function(e){var k=e.dataset.k;if(S.f[k])e.value=S.f[k];e.oninput=e.onchange=function(){TF[k]=1;S.f[k]=e.value;save();if(k=="age"||k=="d1")refresh();else if(k[0]=="t"&&k.length==2){e.style.height="auto";e.style.height=Math.max(110,e.scrollHeight+4)+"px"}}});
 function show(l,u){var k=l.dataset.k;l.querySelectorAll("img,.x,.adj").forEach(function(e){e.remove()});l.classList.remove("mv");l.querySelector("span").style.display=u?"none":"";
- if(!u)return;var i=new Image();i.src=u;i.draggable=false;i.style.objectPosition=S.o[k]||"50% 50%";l.appendChild(i);var b=document.createElement("button");b.className="x";b.textContent="✕";b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();delete S.p[k];delete S.o[k];show(l,"");save()};l.appendChild(b);
- var a=document.createElement("button");a.className="adj";a.textContent="✥ 調整位置";a.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var on=l.classList.toggle("mv");a.textContent=on?"✓ 完成":"✥ 調整位置";if(!on)save()};l.appendChild(a);
+ if(!u)return;var i=new Image();i.src=u;i.draggable=false;i.style.objectPosition=S.o[k]||"50% 50%";l.appendChild(i);var b=document.createElement("button");b.className="x";b.textContent="✕";b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();TP[k]=1;delete S.p[k];delete S.o[k];show(l,"");save()};l.appendChild(b);
+ var a=document.createElement("button");a.className="adj";a.textContent="✥ 調整位置";a.onclick=function(ev){ev.preventDefault();ev.stopPropagation();TP[k]=1;var on=l.classList.toggle("mv");a.textContent=on?"✓ 完成":"✥ 調整位置";if(!on)save()};l.appendChild(a);
  var st=null;i.onpointerdown=function(e){if(!l.classList.contains("mv"))return;e.preventDefault();var p=(S.o[k]||"50% 50%").split(" ").map(parseFloat);st={x:e.clientX,y:e.clientY,px:p[0],py:p[1]};try{i.setPointerCapture(e.pointerId)}catch(_){}};
  i.onpointermove=function(e){if(!st)return;e.preventDefault();var bw=l.clientWidth,bh=l.clientHeight,nw=i.naturalWidth,nh=i.naturalHeight,z=Math.max(bw/nw,bh/nh),ow=nw*z-bw,oh=nh*z-bh,
   x=ow>1?st.px-(e.clientX-st.x)/ow*100:50,y=oh>1?st.py-(e.clientY-st.y)/oh*100:50;x=Math.max(0,Math.min(100,x));y=Math.max(0,Math.min(100,y));S.o[k]=x.toFixed(1)+"% "+y.toFixed(1)+"%";i.style.objectPosition=S.o[k]};
  i.onpointerup=i.onpointercancel=function(){if(st){st=null;save()}}}
 document.querySelectorAll(".ph").forEach(function(l){var k=l.dataset.k;if(S.p[k])show(l,S.p[k]);l.addEventListener("click",function(e){if(l.classList.contains("mv"))e.preventDefault()});
- l.querySelector("input").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,800/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);S.p[k]=c.toDataURL("image/jpeg",.7);delete S.o[k];show(l,S.p[k]);save()};m.src=r.result};r.readAsDataURL(f);this.value=""}});
+ l.querySelector("input").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,800/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);TP[k]=1;S.p[k]=c.toDataURL("image/jpeg",.7);delete S.o[k];show(l,S.p[k]);save()};m.src=r.result};r.readAsDataURL(f);this.value=""}});
 refresh();
+// 別的老師／裝置改了同一份記錄：直接把對方的內容合併進來（不用重新整理）
+window.__kvLive=true;
+window.addEventListener("kvchange",function(e){if(!e.detail||e.detail.indexOf(KEY)<0||!merge())return;
+ document.querySelectorAll("[data-k]:not(.ph)").forEach(function(x){var k=x.dataset.k;if(!TF[k]&&document.activeElement!==x)x.value=S.f[k]||""});
+ document.querySelectorAll(".ph").forEach(function(l){var k=l.dataset.k;if(!TP[k])show(l,S.p[k]||"")});refresh()});
 document.getElementById("rf").onclick=function(){if(confirm("要用課程內容覆蓋目前五個領域的文字嗎？"))fill(true)};
 
 document.getElementById("pr").onclick=function(){syncPt();try{window.print()}catch(e){alert("這個瀏覽器不能列印，請改用 Safari 或 Chrome 開啟，或按「下載 Word」")}};
