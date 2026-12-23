@@ -64,5 +64,24 @@ service cloud.firestore {
                         && request.resource.data.owner == request.auth.token.email.lower());
       allow delete: if isAdmin();
     }
+
+    // 簽到／退 attend：
+    // 打卡（punch）只能新增自己的，時間必須是伺服器時間；補登（fix）只能以「待核准」送出
+    // 一般成員只看得到自己的紀錄；只有管理者（主任）看得到全部、可核准與修改
+    match /attend/{id} {
+      allow read: if isAdmin()
+                  || (isMember() && resource.data.owner == request.auth.token.email.lower());
+      allow create: if isMember()
+                    && request.resource.data.owner == request.auth.token.email.lower()
+                    && ((request.resource.data.kind == 'punch' && request.resource.data.ts == request.time)
+                        || (request.resource.data.kind == 'fix' && request.resource.data.status == '待核准'));
+      allow update, delete: if isAdmin();
+    }
+
+    // 打卡設定（上下班時間、有效距離、中心位置）：成員可讀，只有管理者可改
+    match /attendcfg/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
   }
 }
