@@ -162,7 +162,9 @@ function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  P.querySelectorAll(".pp").forEach(function(td){var o=document.querySelector('.ph[data-k="'+td.dataset.p+'"] img');if(o){var im=new Image();im.src=o.src;im.style.objectPosition=o.style.objectPosition||"50% 50%";td.firstChild.appendChild(im)}});
  var m=document.getElementById("fitm");if(!m){m=document.createElement("div");m.id="fitm";m.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;word-break:break-all;line-height:1.35;padding:0";document.body.appendChild(m)}
  P.querySelectorAll(".tx").forEach(function(d){m.style.width=d.dataset.w+"mm";m.textContent=d.textContent;var lim=document.createElement("div");lim.style.height=d.dataset.h+"mm";document.body.appendChild(lim);var H=lim.offsetHeight;lim.remove();
-  var pt=+d.dataset.f;while(pt>5.5){m.style.fontSize=pt+"pt";if(m.offsetHeight<=H)break;pt-=0.5}d.style.fontSize=pt+"pt"})}
+  var pt=+d.dataset.f;while(pt>5.5){m.style.fontSize=pt+"pt";if(m.offsetHeight<=H)break;pt-=0.5}d.style.fontSize=pt+"pt";d.dataset.pt=pt});
+ // 五個領域的字級統一用最小的那一格，避免某一週字多時，只有那一格字變小、格式看起來跑掉
+ var ds=[].slice.call(P.querySelectorAll('.tx[data-w="67"]')),mn=Math.min.apply(null,ds.map(function(d){return+d.dataset.pt}));ds.forEach(function(d){d.style.fontSize=mn+"pt"})}
 window.addEventListener("beforeprint",function(){try{syncPt();buildPrt()}catch(e){}});
 var GK={"嫩芽班（0–11 個月）":"s1","花曦班（12–20 個月）":"h2","晴空班（21–36 個月）":"q","0–3 個月":"s1","4–6 個月":"s2","7–12 個月":"h1","13–18 個月":"h2","19–24 個月":"q"};
 ["kid","cls","tch","d1","d2"].forEach(function(k){if(!S.f[k]&&Q.get(k))S.f[k]=Q.get(k)});
