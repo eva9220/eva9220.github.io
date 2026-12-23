@@ -107,7 +107,7 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 <main>
 
 <p class="meta">初晴之森托嬰中心 · 115年12月 · 週一身體動作／週二社會情緒／週三語言溝通／週四認知探索／週五生活自理</p>
-<div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="列印月份" style="display:none"></select><button id="mp">🖨️ 列印</button></div>
+<div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="月份" style="display:none"></select><button id="mp">🖨️ 列印</button></div>
 <div id="mpo"><div><b class="h">🖨️ 列印／下載</b><div class="fm"><button data-f="p" aria-pressed="true">🖨️ 列印</button><button data-f="pdf" aria-pressed="false">📄 下載 PDF</button><button data-f="doc" aria-pressed="false">📝 下載 Word</button></div><b class="h" style="font-size:15px;margin-top:4px">要哪一種內容？</b><button data-k="m">📅 整月課程總表<small>每班從新的一頁開始（嫩芽／花曦／晴空），A4 直式</small></button><button data-k="w">📖 本週詳細課程<small>每班分開，含指標、活動內容、教學資源，A4 直式</small></button><button data-k="a">📚 整月詳細課程<small>每班每週分開，A4 直式</small></button><button class="x" data-k="">取消</button></div></div>
 <div class="book" style="border-left-color:#eba890">🏡 <span id="thm">12</span>月主題：<b id="th"></b></div>
 <div class="book" id="ext" style="border-left-color:#9dbfae"></div>
@@ -205,12 +205,17 @@ X("h1",4,"我會拿奶瓶","托育人員準備溫熱適口的奶，示範雙手�
 X("h2",4,"早安，來喝水","托育人員向寶寶說「早安」，示範用學習杯或吸管杯喝水，鼓勵寶寶自己拿著喝溫水。",["學習杯","吸管杯","溫水"]);
 X("q",4,"早安，我自己吃","托育人員說「早安」後準備溫熱適口的早餐，邀請孩子自己用湯匙舀起來吃，並稱讚孩子的嘗試。",["湯匙","餐碗","圍兜"]);
 
-var WK="2026-11-30",MK="2026-12",EDIT=false,ADDI=-1,ED={c:{},theme:{},book:{},notes:{},ext:{}};
+var WK="2026-11-30",MK=(function(){var t=new Date(),m=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2),a=[];try{a=mMonths()}catch(e){}return a.indexOf(m)>-1?m:(a.filter(function(x){return x>m})[0]||a[a.length-1]||"2026-12")})(),EDIT=false,ADDI=-1,ED={c:{},theme:{},book:{},notes:{},ext:{}};
 try{var _e=JSON.parse(KV.getItem("ccEdits"));if(_e){ED.c=_e.c||{};ED.theme=_e.theme||{};ED.book=_e.book||{};ED.notes=_e.notes||{};ED.ext=_e.ext||{}}}catch(e){}
 function saveE(){try{KV.setItem("ccEdits",JSON.stringify(ED))}catch(e){}}
 Object.keys(ED.c).forEach(function(k){var p=k.split("|"),r=p[0]===WK&&D[p[1]]&&D[p[1]][+p[2]];if(r){r[0]=ED.c[k].t;r[2]=ED.c[k].x;r[3]=ED.c[k].r}});
-document.getElementById("th").textContent=ED.theme[MK]||(window.THEME||{})[MK]||"（尚未設定，按「編輯」可輸入）";
-if(ED.book[MK])document.getElementById("bk").textContent=ED.book[MK];
+// 依選擇的月份更新月主題、繪本、上方說明與週次按鈕
+function refreshMonth(){document.getElementById("th").textContent=ED.theme[MK]||(window.THEME||{})[MK]||"（尚未設定，按「編輯」可輸入）";
+ if(ED.book[MK])document.getElementById("bk").textContent=ED.book[MK];
+ try{document.getElementById("thm").textContent=+MK.slice(5);var me=document.querySelector(".meta");if(me)me.textContent="初晴之森托嬰中心 · "+(+MK.slice(0,4)-1911)+"年"+(+MK.slice(5))+"月 · 週一身體動作／週二社會情緒／週三語言溝通／週四認知探索／週五生活自理"}catch(x){}}
+function setMonth(m,w){MK=m;var ws=mWeeks(m);if(!w||ws.indexOf(w)<0){var t=mIso(new Date());w=ws.filter(function(k){var d=new Date(k+"T00:00:00"),f=new Date(d);f.setDate(d.getDate()+6);return t>=k&&t<=mIso(f)})[0]||ws.filter(function(k){return k.slice(0,7)===m})[0]||ws[0]}
+ var sl=document.getElementById("mpm");if(sl)sl.value=m;refreshMonth();ALL=false;loadWeek(w)}
+refreshMonth();
 function setEdit(){document.body.classList.toggle("edit-on",EDIT);["th","bk","wf"].forEach(function(i){document.getElementById(i).contentEditable=EDIT});document.getElementById("eb").textContent=EDIT?"✓ 完成編輯":"✏️ 編輯";document.getElementById("er").style.display=EDIT?"":"none";rnotes();rext();render()}
 function keepE(i){var r=D[cur][i];ED.c[WK+"|"+cur+"|"+i]={t:r[0],x:r[2],r:r[3].slice()};saveE()}
 document.getElementById("eb").onclick=function(){EDIT=!EDIT;setEdit()};
@@ -273,6 +278,7 @@ function render(){
  var sb=document.getElementById("sub");sb.innerHTML="";SUB[tp].forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.setAttribute("aria-pressed",x[0]===cur);b.onclick=function(){cur=x[0];render()};sb.appendChild(b)});
  document.getElementById("age").textContent="";
  var out="";
+ if(!D[cur]){document.getElementById("list").innerHTML='<div class="card" style="--c:var(--c6);--b:var(--b6)"><div class="t">這一週「'+G[tp].n+'班」還沒有排入課程。其他班請點上面的班別查看。</div></div>';return}
  D[cur].forEach(function(r,i){
   var hol=r[2]==="",dx=DOM.filter(function(x){return r[4]&&x[0].indexOf(r[4])>-1})[0]||(r[4]?[r[4],6]:DOM[i]),n=dx[1],dm=r[4]&&!dx[1]?r[4]:(dx[0].indexOf("發展")>-1?dx[0]:"📏 "+dx[0]);
   var st=hol?"--c:var(--c6);--b:var(--b6)":"--c:var(--c"+n+");--b:var(--b"+n+")";
@@ -288,7 +294,7 @@ function loadWeek(w){WK=w;mkDates();D=JSON.parse(JSON.stringify(window.CUR[w]||{
  Object.keys(ED.c).forEach(function(k){var p=k.split("|"),r=p[0]===WK&&D[p[1]]&&D[p[1]][+p[2]];if(r){r[0]=ED.c[k].t;r[2]=ED.c[k].x;r[3]=ED.c[k].r}});
  SEL={};DEF={};Object.keys(D).forEach(function(g){SEL[g]=[];DEF[g]=[];D[g].forEach(function(r,i){var a=(r[1]||"").split("｜").map(function(x){return x.split(" ")[0]}).filter(Boolean);SEL[g][i]=a.slice();DEF[g][i]=a.slice()})});
  try{var sv=JSON.parse(KV.getItem("ccSel3|"+WK)||"null");if(sv)Object.keys(sv).forEach(function(g){if(SEL[g])sv[g].forEach(function(a,i){if(Array.isArray(a)&&SEL[g][i])SEL[g][i]=a})})}catch(e){}
- var ks=Object.keys(window.CUR).sort(),n=ks.indexOf(w)+1,s0=new Date(w+"T00:00:00"),f=new Date(s0);f.setDate(s0.getDate()+4);
+ var ks=mWeeks(MK),n=ks.indexOf(w)+1,s0=new Date(w+"T00:00:00"),f=new Date(s0);f.setDate(s0.getDate()+4);
  var fm=function(d){return("0"+(d.getMonth()+1)).slice(-2)+"/"+("0"+d.getDate()).slice(-2)};
  document.getElementById("wkh").innerHTML="第 "+n+" 週　"+fm(s0)+" ～ "+fm(f)+"・本週重點：<span id=\"wf\"></span>";
  var x=document.getElementById("wf");x.contentEditable=EDIT;x.onblur=function(){ED.ext[MK]=ED.ext[MK]||{};ED.ext[MK]["wf"+WK]=this.textContent.trim();saveE()};
@@ -296,7 +302,7 @@ function loadWeek(w){WK=w;mkDates();D=JSON.parse(JSON.stringify(window.CUR[w]||{
  rext();render()}
 // 整月：把每一週依序排在同一頁（只看不編輯）
 var ALL=false,INALL=false;
-function showAll(){if(INALL)return;INALL=true;var ks=Object.keys(window.CUR).sort(),back=WK,html="";
+function showAll(){if(INALL)return;INALL=true;var ks=mWeeks(MK),back=WK,html="";
  ks.forEach(function(k){loadWeek(k);html+='<div class="wk" style="margin-top:14px">'+document.getElementById("wkh").innerHTML+'<br><small>📖 '+document.getElementById("bk").textContent+'</small></div>'+document.getElementById("list").innerHTML});
  loadWeek(back);document.getElementById("list").innerHTML=html;document.getElementById("wkh").innerHTML="整月 "+ks.length+" 週（要修改請點上面的單週）";INALL=false}
 var _render=render;render=function(){_render();if(ALL&&!INALL)showAll()};
@@ -319,10 +325,11 @@ function mBuild(ym){var WD="日一二三四五六",th=ED.theme[ym]||(window.THEM
  var ws=mWeeks(ym),WI=(window.CURR&&CURR.WEEKINFO)||{},HOL=(window.CURR&&CURR.HOL)||{},y=+ym.slice(0,4),mo=+ym.slice(5);
  var evs=[];try{(JSON.parse(KV.getItem("event:list")||"[]")||[]).forEach(function(e){if(e&&e.date&&e.date.slice(0,7)===ym){var x=new Date(e.date+"T00:00:00");evs.push("📌 "+(x.getMonth()+1)+"/"+x.getDate()+"（"+WD[x.getDay()]+"）"+((e.sess||[])[0]||"")+" "+e.name)}})}catch(e){}
  var wd=ws.map(mWeekData);
- return MCL.map(function(cl){var rows="";ws.forEach(function(w,wi){var W=wd[wi].D[cl[2]]||[],sv=wd[wi].S,info=WI[w]||{},d0=new Date(w+"T00:00:00"),f=new Date(d0),cells="";f.setDate(d0.getDate()+4);
+ return MCL.filter(function(cl){return wd.some(function(x){return x.D[cl[2]]})}).map(function(cl){var rows="";ws.forEach(function(w,wi){var NO=!wd[wi].D[cl[2]],W=wd[wi].D[cl[2]]||[],sv=wd[wi].S,info=WI[w]||{},d0=new Date(w+"T00:00:00"),f=new Date(d0),cells="";f.setDate(d0.getDate()+4);
   for(var k=0;k<5;k++){var dt=new Date(d0);dt.setDate(d0.getDate()+k);var ds=mIso(dt),a=W[k]||[],lab=(dt.getMonth()+1)+"/"+dt.getDate()+"（"+WD[dt.getDay()]+"）";
    if(ds.slice(0,7)!==ym){cells+='<td class="out"><div class="dt">'+lab+'</div><div class="om">'+(dt.getMonth()+1)+' 月</div></td>';continue}
    var hn=HOL[ds]||HOL[dt.getFullYear()+"-"+(dt.getMonth()+1)+"-"+dt.getDate()];
+   if(NO&&!hn){cells+='<td class="out"><div class="dt">'+lab+'</div><div class="om">尚未排課</div></td>';continue}
    if(!a[2]){cells+='<td class="hol"><div class="dt">'+lab+'</div><div class="hn">🎌 '+mE(a[0]||hn||"放假")+'</div><div class="hs">國定假日・停托</div></td>';continue}
    var dc=(MDC[a[4]]||"#eee|#666").split("|"),code=(sv&&sv[cl[2]]&&Array.isArray(sv[cl[2]][k])?sv[cl[2]][k]:String(a[1]||"").split("｜").map(function(x){return x.split(" ")[0]})).filter(Boolean).join("・");
    cells+='<td><div class="dt">'+lab+'</div><div class="an">'+mE(a[0])+'</div><div class="mt">'+(a[4]?'<span class="dm" style="background:'+dc[0]+';color:'+dc[1]+'">'+mE(a[4])+'</span>':'')+'<span class="cd">'+mE(code)+'</span></div><div class="rs">'+mE((a[3]||[]).slice(0,3).join("・"))+'</div></td>'}
@@ -335,7 +342,7 @@ function mBuild(ym){var WD="日一二三四五六",th=ED.theme[ym]||(window.THEM
    '<footer><span>領域：'+Object.keys(MDC).map(function(k){var c=MDC[k].split("|");return'<i style="background:'+c[0]+';color:'+c[1]+'">'+k+'</i>'}).join("")+'</span>'+(evs.length?'<span>'+mE(evs.join("　"))+'</span>':'')+'<span>※ 課程會依寶寶狀況彈性調整</span></footer></section>'}).join("")}
 
 function mDetail(ym,weeks){var WD="日一二三四五六",th=ED.theme[ym]||(window.THEME||{})[ym]||"",WI=(window.CURR&&CURR.WEEKINFO)||{},HOL=(window.CURR&&CURR.HOL)||{},all=Object.keys(window.CUR||{}).sort(),h="";
- MCL.forEach(function(cl){weeks.forEach(function(w){var wd=mWeekData(w),W=wd.D[cl[2]]||[],sv=wd.S,info=WI[w]||{},d0=new Date(w+"T00:00:00"),f=new Date(d0),rows="";f.setDate(d0.getDate()+4);
+ MCL.forEach(function(cl){weeks.forEach(function(w){var wd=mWeekData(w);if(!wd.D[cl[2]])return;var W=wd.D[cl[2]]||[],sv=wd.S,info=WI[w]||{},d0=new Date(w+"T00:00:00"),f=new Date(d0),rows="";f.setDate(d0.getDate()+4);
   var dy=new Date(d0);dy.setDate(d0.getDate()+2);var y=dy.getFullYear(),mo=dy.getMonth()+1,bk=(info.book||{})[cl[3]]||(info.book||{}).s||"";
   for(var k=0;k<5;k++){var dt=new Date(d0);dt.setDate(d0.getDate()+k);var ds=mIso(dt),a=W[k]||[],lab='<b>'+(dt.getMonth()+1)+"/"+dt.getDate()+'</b>星期'+WD[dt.getDay()];
    if(!a[2]){var hn=HOL[ds]||HOL[dt.getFullYear()+"-"+(dt.getMonth()+1)+"-"+dt.getDate()];rows+='<tr><td class="dd">'+lab+'</td><td class="dh">🎌 '+mE(a[0]||hn||"放假")+'・國定假日停托</td></tr>';continue}
@@ -345,7 +352,7 @@ function mDetail(ym,weeks){var WD="日一二三四五六",th=ED.theme[ym]||(wind
     '<div class="ax">'+mE(a[2])+'</div>'+((a[3]||[]).length?'<div class="ar"><b>教學資源：</b>'+mE(a[3].join("、"))+'</div>':'')+'</td></tr>'}
   h+='<section class="dpg"><header><img src="logo-t.png" alt=""><div class="tt"><div class="cn">臺南市私立初晴之森托嬰中心</div><h1>'+(y-1911)+' 年 '+mo+' 月　教學課程</h1></div><div class="cls"><b>'+cl[0]+'</b><span>'+cl[1]+'</span></div></header>'+
    '<div class="theme"><span class="tm">本月主題</span><b>'+mE(th||"—")+'</b></div>'+
-   '<p class="wkl">第 '+(all.indexOf(w)+1)+' 週　'+(d0.getMonth()+1)+"/"+d0.getDate()+"–"+(f.getMonth()+1)+"/"+f.getDate()+(mFocus(w)?'<span>本週重點：'+mE(mFocus(w))+'</span>':'')+'</p>'+
+   '<p class="wkl">第 '+(mWeeks(ym).indexOf(w)+1)+' 週　'+(d0.getMonth()+1)+"/"+d0.getDate()+"–"+(f.getMonth()+1)+"/"+f.getDate()+(mFocus(w)?'<span>本週重點：'+mE(mFocus(w))+'</span>':'')+'</p>'+
    ((bk||info.song)?'<p class="inf">'+(bk?'📖 本週繪本：'+mE(bk):'')+(info.song?'　🎵 主題歌曲：'+mE(info.song):'')+'</p>':'')+
    '<table><colgroup><col style="width:28mm"><col></colgroup><tbody>'+rows+'</tbody></table>'+
    '<footer><span>※ 課程會依寶寶狀況彈性調整</span><span>托育人員簽名：＿＿＿＿＿＿＿＿</span></footer></section>'})});return h}
@@ -377,7 +384,7 @@ function mWord(box,land,name){var c=box.cloneNode(true),logo=new URL("logo-t.png
  var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},3000)}
 (function(){var sel=document.getElementById("mpm"),ms=mMonths();
  sel.innerHTML=ms.map(function(m){return'<option value="'+m+'"'+(m===MK?" selected":"")+'>'+(+m.slice(0,4)-1911)+"年"+(+m.slice(5))+'月</option>'}).join("");
- if(ms.length>1)sel.style.display="";
+ if(ms.length>1)sel.style.display="";sel.onchange=function(){if(EDIT){alert("請先按「完成編輯」再切換月份");sel.value=MK;return}setMonth(sel.value)};
  var ov=document.getElementById("mpo");document.getElementById("mp").onclick=function(){if(EDIT){alert("請先按「完成編輯」再列印");return}ov.style.display="block"};
  var FMT="p";ov.onclick=function(e){var k=e.target.closest("button");if(k&&k.dataset.f){FMT=k.dataset.f;[].forEach.call(ov.querySelectorAll("[data-f]"),function(x){x.setAttribute("aria-pressed",x===k)});return}if(e.target===ov||(k&&!k.dataset.k)){ov.style.display="none";return}if(k){ov.style.display="none";go(k.dataset.k)}};
  async function go(kind){var b=document.getElementById("mp"),ym=sel.value||MK,box=document.getElementById("mprt");
@@ -392,7 +399,7 @@ function mWord(box,land,name){var c=box.cloneNode(true),logo=new URL("logo-t.png
   var ps=document.createElement("style");ps.id="mpage";ps.textContent="@page{size:A4 portrait;margin:8mm}";document.head.appendChild(ps);document.body.classList.add("mp");
   var done=function(){document.body.classList.remove("mp");ps.remove();window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
   setTimeout(function(){window.print()},50)}})();
-loadWeek(WK);rnotes();
+setMonth(MK);rnotes();
 </script>
 <script src="printpdf.js"></script>
 <script type="module">import { startApp } from "./cloud.js"; startApp();</script></body>
