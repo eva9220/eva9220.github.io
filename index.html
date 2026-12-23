@@ -1026,7 +1026,7 @@ function data(){if(tab===3)return[];if(tab===0)return S.sched[CL[cls]]=S.sched[C
  if(tab===1)return mrows();
  return S.need[CL[cls]]=S.need[CL[cls]]||needDef()}
 function stV(k){var o=S[k]&&S[k][CL[cls]];return o&&o.trim()?o.trim():(k==="sname"?CL[cls]+"班":(cls===2?"13–24":"2–12")+"個月")}
-function stDef(){return stV("sname")+"　作息表（"+stV("sage")+"）"}
+function stDef(){var g=S.sage&&S.sage[CL[cls]]&&S.sage[CL[cls]].trim();return stV("sname")+"　作息表"+(g?"（"+g+"）":"")}
 function cur(){var D=data();if(tab===3)return{t:"4–6個月　副食品餐點",h:["粥品","粥品"],r:p46rows(),w:[1,1]};return tab===0?{t:stDef(),h:["時間","活動","活動內容","學習領域"],r:D,w:[1.2,1.5,5,1.7]}:tab===1?{t:qtitle()+"　餐點表",h:["日期","星期"].concat(mheads().slice(1)),r:qrows(),w:[2,1,2,2,2,2,2,2]}:{t:CL[cls]+"班　入園攜帶物品",h:["項目","物品","備註"],r:D.map(function(r,i){return[i+1,r[0],r[1],r[2]||"",r[3]||"m"]}),w:[0.7,2.4,4.2]}}
 function inp(r,c,v){return tab===1?'<textarea rows="2" data-r="'+r+'" data-c="'+c+'">'+E(v)+'</textarea>':'<input data-r="'+r+'" data-c="'+c+'" value="'+E(v)+'">'}
 function fit(){document.querySelectorAll("#app td textarea,#app .sr textarea").forEach(function(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"})}
@@ -1036,7 +1036,7 @@ function render(){if(tab===null){$("app").innerHTML='<p class="sub">請選擇項
  h+=tab===3?'':tab===1?'<div class="chips"><button class="b" id="pm">‹</button><input type="month" id="mo" value="'+mon+'"><button class="b" id="nm">›</button></div>':'<div class="chips">'+CL.map(function(t,i){return'<button class="b pk'+(i===cls?' on':'')+'" data-c="'+i+'">'+t+'班</button>'}).join("")+'</div>';
  if(tab===2){h+=needUI()}
  else if(tab===3){h+=p46UI()}
- else if(tab===0){h+='<div class="card"><h3>✏️ 標題（會印在上方，空白就用預設）</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>班別 <input data-st="sname" style="width:7em" placeholder="'+E(CL[cls])+'班" value="'+E((S.sname&&S.sname[CL[cls]])||"")+'"></label><label>月份 <input data-st="sage" style="width:9em" placeholder="'+(cls===2?"13–24":"2–12")+'個月" value="'+E((S.sage&&S.sage[CL[cls]])||"")+'"></label></div><p class="note" style="text-align:left;margin:6px 0 0">標題：<b id="stp">'+E(stDef().replace("　"," "))+'</b></p></div>'+schedUI()}
+ else if(tab===0){h+='<div class="card"><h3>✏️ 標題（會印在上方，空白就用預設）</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>班別 <input data-st="sname" style="width:7em" placeholder="'+E(CL[cls])+'班" value="'+E((S.sname&&S.sname[CL[cls]])||"")+'"></label><label>月份 <input data-st="sage" style="width:9em" placeholder="不填就不顯示" value="'+E((S.sage&&S.sage[CL[cls]])||"")+'"></label></div><p class="note" style="text-align:left;margin:6px 0 0">標題：<b id="stp">'+E(stDef().replace("　"," "))+'</b></p></div>'+schedUI()}
  else if(tab===1){h+=qdates()+'<div class="card">'+qtable(true)+'</div>'}
  else{h+='<div class="card"><table class="'+(tab===1?'m':'')+'">'+(tab===1?MH2(true):'<thead><tr>'+c.h.map(function(x){return'<th>'+x+'</th>'}).join("")+(tab===0?'<th></th>':'')+'</tr></thead>')+'<tbody>'+D.map(function(r,ri){return'<tr>'+c.h.map(function(x,ci){return '<td>'+inp(ri,ci,r[ci])+'</td>'}).join("")+(tab<2?'<td><button class="b" style="padding:0 10px" data-d="'+ri+'">✕</button></td>':'')+'</tr>'}).join("")+'</tbody></table></div>';
   if(tab===0)h+='<div class="bar"><button class="b pk" id="add">＋ 新增一列</button></div>';
