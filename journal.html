@@ -71,7 +71,7 @@ table.jt{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="note">列印請在 Safari 等瀏覽器開啟本網站(在 App 內建預覽可能無法列印)。選班別和日期，會自動帶入「教學課程」那一週的活動、教具、能力指標、繪本和兒歌；每班每週分開儲存。</div>
 <div class="sheet" id="sh"></div>
 <div id="pk"></div>
-<script src="curriculum.js?v=20261224b"></script>
+<script src="curriculum.js?v=20261224c"></script>
 <script type="text/plain" data-app>
 var IND={"1": [["俯臥時可抬起頭及頸部", "能雙手碰在一起", "能抓握放在手心的物品", "能試圖伸手拿眼前物品", "能伸展肢體"], ["俯臥時能以手臂撐起胸部", "能自己翻身", "能在協助下坐穩", "能伸手拉或耙抓物品", "能搖晃手中的物品", "能抬腿碰觸物品", "能匍匐移動"], ["能自己坐穩", "會撐起身體向前爬行", "能在協助下站立與行走", "能獨立站立幾秒", "能將物品由一手換到另一手", "能用拇指配合其他手指鉗握物品", "能以雙手拍手"], ["能獨立穩定行走", "能保持平衡撿拾地上物品", "會拿或拖拉物品行走", "能將玩具放入或倒出容器", "能翻硬紙板書", "能丟擲玩具", "能以兩指(拇指、食指)撿拾物品"], ["能獨立地走上樓梯", "能奔跑", "能原地跳起", "能踢球", "能堆疊數個小積木", "能拿筆塗鴉", "能一頁一頁地翻書"]], "2": [["能發出社會性微笑", "會回應成人的逗弄", "會使用如吸拇指或吃奶嘴的方式安撫自己"], ["會玩自己的手腳", "對鏡中的自己感興趣", "能表現愉悅的情緒", "對與人互動表現正向反應", "會用簡單方式吸引成人注意"], ["會揮手表示再見", "能和成人玩簡單重覆遊戲(如躲貓貓)", "能簡單表達自我需求及情緒", "能區辨照顧者的語氣及情緒", "能與照顧者建立情感依附(如主動伸手要抱)", "練習處理陌生人焦慮"], ["能與別的孩子坐在一起玩", "能在提示下做基本社交動作(如謝謝、拜拜)", "會對喜愛玩偶表現出疼愛或照顧的行為", "會對熟悉成人表達好感(如擁抱親吻)", "會用行為或語言表達自主性(如搖頭表示不要)", "練習處理分離焦慮"], ["能在照片中或鏡子中認出自己", "能參與團體性的活動", "能辨識並說出他人不同的情緒", "會以自己的名字稱呼自己", "會用動作去安慰他人", "會說出親友、同伴的名字或稱呼", "能認識自己、朋友或家庭成員的照片", "會與玩偶對話"]], "3": [["會朝發出聲音的方向轉頭", "能注視照顧者的口型變化", "會發出聲音自娛", "會回應成人的聲音"], ["會嘗試發出不同的聲音", "能發出聲音回應成人的話語", "對熟悉的童謠或音樂有反應", "會注視說話的人"], ["能模仿大人的簡單話語(如ㄅㄚㄅㄚ)", "在牙牙學語中出現聲量、高低和節奏的變化", "會以肢體動作進行溝通(如以手指物或搖頭、點頭)", "會與人輪流對話", "能理解簡單語彙的意思"], ["能講至少十個單字", "能結合二個字出現電報式的話語", "能用語言表達想要的東西", "能理解簡單日常生活用語", "能指認或說出熟悉物品/動物的名稱", "能回答簡單問題"], ["可說出20個以上的字彙", "能以短句與他人對話", "能說出簡單的身體部位名稱", "能自己閱讀圖畫書", "聽到喜歡的音樂或歌謠會跟著手舞足蹈或哼唱", "練習說疑問句"]], "4": [["眼睛能追隨物品移動", "對光線及聲量的變化有反應", "能對不同觸感有反應", "會模仿成人的臉部表情", "會探索自己雙手"], ["會重覆進行有目的性的行為", "能用眼睛搜尋聲音的來源", "能模仿簡單的動作", "會用嘴巴探索物品", "會注視顏色或圖案鮮明的圖片/玩具"], ["會分辨熟悉家人與陌生人", "會尋找完全被藏著的物品", "能預期事件的發生", "呼叫他的名字時會有反應", "能設法接近想要的事物", "能操作簡單玩具"], ["能遵從簡單的指令", "能指認常見物品與簡單身體部位", "能配對簡單形狀", "能了解常見物品的用途", "能以新的方式探索物品的特性", "能尋找出指定物品"], ["能分辨冷熱、軟硬、乾濕等", "會假裝餵洋娃娃吃東西", "能依形狀或顏色分類", "能分辨大小", "能拼簡單拼圖", "對塗顏色活動感興趣"]]};
 
@@ -84,7 +84,7 @@ var PRE=["教學前教材、教具準備","課程安排均顧及動靜態","活�
 var MAP={};Object.keys(IND).forEach(function(d){IND[d].forEach(function(arr,b){arr.forEach(function(x,n){MAP[BR[b]+"-"+d+"-"+(n+1)]=x})})});
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function nl(s){return esc(s).replace(/\n/g,"<br>")}
-function fresh(cls,date){cls=cls==null?1:cls;return{cls:cls,n:"",rec:"",wk:"",date:date||monOf(new Date()),story:"",song:"",desc:"",ref:"",ck:{},rows:[1,2,3,4,5].map(function(d){return{d:d,t:"",g:"",a1:CL[cls].a[0],a2:CL[cls].a[1],i1:"",i2:""}})}}
+function fresh(cls,date){cls=cls==null?1:cls;return{cls:cls,n:"",rec:"",wk:"",date:date||monOf(new Date()),story:"",song:"",toy:"",desc:"",ref:"",ck:{},rows:[1,2,3,4,5].map(function(d){return{d:d,t:"",g:"",a1:CL[cls].a[0],a2:CL[cls].a[1],i1:"",i2:""}})}}
 // ===== 跟教學課程（curriculum.js）連動：依班別＋週次自動帶入活動、教具、能力指標、繪本、兒歌 =====
 function p2(n){return String(n).padStart(2,"0")}
 function ymd(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
@@ -98,7 +98,7 @@ function autoFill(){var C=window.CURR||{},r=curWeek(),hit=0;
     if(a&&a[2]){hit++;var dn=a[4]?DN.findIndex(function(x){return x&&x.n==a[4]}):-1;row.d=dn>0?dn:i+1;row.t=a[0]||"";row.g=(a[3]||[]).join("、");
       var cs=String(a[1]||"").split("｜").map(function(x){var m=x.trim().match(/^([IV]+-\d-\d+)/);return m&&MAP[m[1]]?m[1]:""}).filter(Boolean);row.i1=cs[0]||"";row.i2=cs[1]||"";row.x1=row.i1?0:1;row.x2=row.i2?0:1}
     else{row.d=i+1;row.t="";row.g="";row.i1="";row.i2="";row.x1=0;row.x2=1}});
-  var wi=(C.WEEKINFO||{})[S.date]||{};S.story=(wi.book&&(wi.book[BK[S.cls]]||""))||"";S.song=wi.song||"";
+  var tm=(C.THEME||{})[S.date.slice(0,7)],ty=((C.TOYS||{})[tm]||[])[S.cls];S.toy=ty?ty.join("、"):"";var wi=(C.WEEKINFO||{})[S.date]||{};S.story=(wi.book&&(wi.book[BK[S.cls]]||""))||"";S.song=wi.song||"";
   var th=(C.THEME||{})[S.date.slice(0,7)],fo=(C.FOCUS||{})[S.date];
   S.desc=hit?((th?"本月主題「"+th+"」":"")+(fo?"，本週重點「"+fo+"」":"")+(th||fo?"。\n":"")+S.rows.filter(function(x){return x.t}).map(function(x){return DN[x.d].n+"："+x.t}).join("；")+"。"):"";
   return hit}
@@ -140,6 +140,7 @@ function render(){
      +'<td class="il"><b>能力指標:</b>'+islot(i,1)+islot(i,2)+((!r.i1||!r.i2)?'<button class="np iadd" data-iadd="'+i+'">＋ 新增指標</button>':'')+'</td></tr>';
   });
   h+='<tr><td class="lb">故事繪本<br>手指謠.兒歌</td><td colspan="3">繪本:'+fi("story","故事繪本")+'<div style="height:4px"></div>兒歌 / 手指謠:'+fi("song","兒歌 / 手指謠")+'</td></tr>';
+  h+='<tr><td class="lb">本月教玩具<br>（自由探索）</td><td colspan="3">'+fi("toy","本月主題教玩具")+'</td></tr>';
   h+='<tr><td class="lb">發展活動簡述</td><td colspan="3">'+fi("desc","發展活動簡述",1)+'</td></tr>';
   h+='<tr><td class="lb">自我檢核</td><td colspan="3" class="nest"><table><colgroup><col style="width:34%"><col style="width:8%"><col style="width:8%"><col style="width:34%"><col style="width:8%"><col style="width:8%"></colgroup><tr><th>活動前自我檢核項目</th><th>達成</th><th>改進</th><th>活動後教學檢核項目</th><th>達成</th><th>改進</th></tr>';
   for(var k=0;k<3;k++)h+='<tr><td>'+(k+1)+'.'+PRE[k]+'</td><td>'+ckb("a"+k+"g")+'</td><td>'+ckb("a"+k+"i")+'</td><td>'+(k+1)+'.'+POST[k]+'</td><td>'+ckb("b"+k+"g")+'</td><td>'+ckb("b"+k+"i")+'</td></tr>';
