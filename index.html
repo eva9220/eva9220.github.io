@@ -2377,6 +2377,7 @@ table.jt{width:100%;border-collapse:collapse;table-layout:fixed}
 .wbar button{border-radius:14px;padding:5px 12px;line-height:1.25}
 .wbar small{display:block;font-weight:400;font-size:11px;opacity:.85}
 @media print{
+.jt td.rfc{height:28mm;vertical-align:top}
 @page{size:A4 portrait;margin:8mm}
 .np,.top,.note,#pk{display:none!important}
 .sheet{padding:0;max-width:none}
@@ -2408,7 +2409,7 @@ var PRE=["教學前教材、教具準備","課程安排均顧及動靜態","活�
 var MAP={};Object.keys(IND).forEach(function(d){IND[d].forEach(function(arr,b){arr.forEach(function(x,n){MAP[BR[b]+"-"+d+"-"+(n+1)]=x})})});
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function nl(s){return esc(s).replace(/\n/g,"<br>")}
-function fresh(cls,date){cls=cls==null?1:cls;return{cls:cls,n:"",rec:"",wk:"",date:date||monOf(new Date()),story:"",song:"",desc:"",ck:{},rows:[1,2,3,4,5].map(function(d){return{d:d,t:"",g:"",a1:CL[cls].a[0],a2:CL[cls].a[1],i1:"",i2:""}})}}
+function fresh(cls,date){cls=cls==null?1:cls;return{cls:cls,n:"",rec:"",wk:"",date:date||monOf(new Date()),story:"",song:"",desc:"",ref:"",ck:{},rows:[1,2,3,4,5].map(function(d){return{d:d,t:"",g:"",a1:CL[cls].a[0],a2:CL[cls].a[1],i1:"",i2:""}})}}
 // ===== 跟教學課程（curriculum.js）連動：依班別＋週次自動帶入活動、教具、能力指標、繪本、兒歌 =====
 function p2(n){return String(n).padStart(2,"0")}
 function ymd(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
@@ -2467,7 +2468,7 @@ function render(){
   h+='<tr><td class="lb">發展活動簡述</td><td colspan="3">'+fi("desc","發展活動簡述",1)+'</td></tr>';
   h+='<tr><td class="lb">自我檢核</td><td colspan="3" class="nest"><table><colgroup><col style="width:34%"><col style="width:8%"><col style="width:8%"><col style="width:34%"><col style="width:8%"><col style="width:8%"></colgroup><tr><th>活動前自我檢核項目</th><th>達成</th><th>改進</th><th>活動後教學檢核項目</th><th>達成</th><th>改進</th></tr>';
   for(var k=0;k<3;k++)h+='<tr><td>'+(k+1)+'.'+PRE[k]+'</td><td>'+ckb("a"+k+"g")+'</td><td>'+ckb("a"+k+"i")+'</td><td>'+(k+1)+'.'+POST[k]+'</td><td>'+ckb("b"+k+"g")+'</td><td>'+ckb("b"+k+"i")+'</td></tr>';
-  h+='</table></td></tr></table><div class="sig"><span>導師簽章:</span><span>主任簽章:</span></div>';
+  h+='</table></td></tr><tr><td class="lb">教學省思<br>與調整</td><td colspan="3" class="rfc">'+fi("ref","本週寶寶的反應、哪些活動要調整、下週怎麼修正",1)+'</td></tr></table><div class="sig"><span>導師簽章:</span><span>主任簽章:</span></div>';
   document.getElementById("sh").innerHTML=bar()+h;
 }
 var PK=null;
