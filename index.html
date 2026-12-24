@@ -2439,7 +2439,9 @@ function bar(){var ms=monthsAll();if(!MK||ms.indexOf(MK)<0){var t=S.date,f=new D
 function kOf(){return "sf_wj:"+S.cls+":"+S.date}
 function save(){try{KV.setItem(kOf(),JSON.stringify(S));KV.setItem("sf_wj_last",JSON.stringify({cls:S.cls,date:S.date}))}catch(e){}}
 function load(cls,date){var sv=null;try{sv=JSON.parse(KV.getItem("sf_wj:"+cls+":"+date)||"null")}catch(e){}
-  if(sv&&sv.rows&&sv.rows.length==5){S=sv;return}
+  if(sv&&sv.rows&&sv.rows.length==5){S=sv;
+   // 舊版留下的空白週誌：自動補帶入課程（已填過的不會動）
+   if(!S.rows.some(function(r){return r.t||r.g||r.i1||r.i2})&&!S.story&&!S.desc&&curWeek())autoFill();return}
   var n=S&&S.n,rec=S&&S.rec;S=fresh(cls,date);S.n=n||"";S.rec=rec||"";autoFill()}
 var S=null;
 (function(){var L=null;try{L=JSON.parse(KV.getItem("sf_wj_last")||"null")}catch(e){}
