@@ -2323,6 +2323,11 @@ function unfit(){document.querySelectorAll(".sheet").forEach(function(x){x.style
   q.querySelectorAll("input").forEach(function(x){if(x.type==="checkbox"||x.type==="radio")x.checked=false;else if(x.dataset.evad||x.dataset.evch)x.value="1";else x.value=""});$("q_dov").checked=true;$("q_n").value="";
   if(goYm){mo.value=goYm;load()}$("q_msg").textContent=(msg.some(function(m){return m.indexOf("已經報名過")<0})?"✓ 已登記　":"⚠️ ")+msg.join("；");
   var el=goI>-1&&document.querySelector('[data-i="'+goI+'"]');if(el)el.closest("tr,.vc").scrollIntoView({behavior:"smooth",block:"center"})};
+ // 網址帶入快速登記（例：index.html#/visit?qp=家長&qc=寶寶&qb=2026-02-18），資料放在 # 後面不會傳到伺服器；確認後按登記才會存
+ (function(){var P;try{P=new URLSearchParams((window.parent!==window&&parent.__q)||location.search)}catch(x){P=new URLSearchParams(location.search)}
+  var M={qp:"q_p",qph:"q_ph",qln:"q_ln",qv:"q_v",qvt:"q_vt",qc:"q_c",qb:"q_b",qe:"q_e",qn:"q_n"},any=false;
+  Object.keys(M).forEach(function(k){var v=P.get(k);if(v){var el=$(M[k]);if(el){el.value=v;el.dispatchEvent(new Event("change",{bubbles:true}));any=true}}});
+  if(any){$("q_msg").textContent="📋 已帶入 LINE 上的資料，請確認參觀日期、時間後按登記";q.scrollIntoView({block:"start"})}})();
 })();
 
 $("add").onclick=function(){for(var j=0;j<PER;j++)D.rows.push({});render();save()};
