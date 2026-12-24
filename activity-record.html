@@ -44,21 +44,21 @@ button.b{border:1px solid #bbb;background:#fff;border-radius:999px;padding:6px 1
 .g,.th,#doms,.box{display:none!important}
 #prt{display:block}
 #prt table{width:100%;border-collapse:collapse;table-layout:fixed}
-#prt td{border:2px solid #000;padding:2px 6px;font-size:10pt;line-height:1.35;vertical-align:middle;overflow:hidden}
+#prt td{border:2px solid #000;padding:1.2mm 2mm;font-size:14pt;line-height:1.35;vertical-align:middle;overflow:hidden}
 #prt .hd td{background:#e6f1ea;font-weight:800;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#prt .c{text-align:center}#prt .s{font-size:8pt}
-#prt .tt{vertical-align:top;padding:1mm 1.5mm}
+#prt .c{text-align:center}#prt .s{font-size:11pt;font-weight:400}#prt .c b{font-size:15pt;letter-spacing:.05em}
+#prt .tt{vertical-align:top;padding:1.5mm 2mm}
 #prt .tx{white-space:pre-wrap;word-break:break-all;line-height:1.35;overflow:hidden}
-#prt .dm .tx{height:30.5mm}#prt .rf .tx{height:15mm}#prt .fb .tx{height:12mm}
-#prt td.pp{padding:0}#prt .pb{height:32.5mm;position:relative;overflow:hidden}
+#prt .dm .tx{height:32mm}#prt .rf .tx{height:17mm}#prt .fb .tx{height:14mm}
+#prt td.pp{padding:0}#prt .pb{height:35mm;position:relative;overflow:hidden}
 #prt .pb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-#prt .sgn{height:14mm;display:flex;align-items:flex-end;font-weight:700;font-size:10pt;padding-bottom:2mm}#tch::placeholder{color:transparent}#mth{font-size:10pt;color:#000;margin:0 0 3px}
-@page{size:A4;margin:6mm}
+#prt .sgn{height:9mm;display:flex;align-items:flex-end;font-weight:700;font-size:16pt;padding-bottom:1mm}#tch::placeholder{color:transparent}#mth{font-size:12pt;color:#000;margin:0 0 3px}
+@page{size:A4;margin:5mm}
 body{background:#fff;font-size:9pt}
 main{padding:0;max-width:none}
 .bar,.x,.adj,a,.sg button,#note,.hn,.ph span,#hint{display:none}
 .ph.mv{outline:0}
-.head{margin:0 0 2px;flex-wrap:nowrap}.head img{height:13mm;width:46.6mm;max-width:none;flex:none;object-fit:contain}.head h1{font-size:18pt}
+.head{margin:0 0 2mm;flex-wrap:nowrap}.head img{height:15mm;width:53.8mm;max-width:none;flex:none;object-fit:contain}.head h1{font-size:26pt}
 .g{grid-template-columns:24.5% 24.5% 25.5% 25.5%;border:2px solid #000;border-bottom:0;margin:0}
 .g label{white-space:nowrap;grid-column:span 2;border:0;border-right:2px solid #000;border-bottom:2px solid #000;font-size:10pt;padding:2px 6px}
 .g label:nth-child(2n){border-right:0}
@@ -151,21 +151,21 @@ function syncPt(){document.querySelectorAll("textarea").forEach(function(t){if(t
 // 列印用表格：用真正的 table 排版，各瀏覽器（含 iPad／iPhone Safari）格線一致；每格固定高度，字多自動縮小，整份一張 A4
 function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  var v=function(k){var e=document.querySelector('[data-k="'+k+'"]');return e?e.value:""},E=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})},fd=function(d){return d?d.replace(/-/g,"/"):""};
- var h='<table><colgroup><col style="width:13%"><col style="width:36%"><col style="width:25.5%"><col style="width:25.5%"></colgroup>'
+ var h='<table><colgroup><col style="width:15%"><col style="width:35%"><col style="width:25%"><col style="width:25%"></colgroup>'
  +'<tr class="f"><td colspan="2"><b>幼兒</b>　'+E(v("kid"))+'</td><td colspan="2"><b>年齡層</b>　'+E(v("age"))+'</td></tr>'
  +'<tr class="f"><td colspan="2"><b>班級</b>　'+E(v("cls"))+'</td><td colspan="2"><b>活動日期</b>　'+fd(v("d1"))+'　～　'+fd(v("d2"))+'</td></tr>'
  +'<tr class="f"><td colspan="4"><b>引導者</b>　'+E(v("tch"))+'</td></tr>'
  +'<tr class="hd"><td>發展領域</td><td>適性發展活動</td><td colspan="2">活動照片</td></tr>';
- for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt"><div class="tx" data-w="67" data-h="30.5" data-f="8">'+E(v("t"+i))+'</div></td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
- h+='<tr class="rf"><td class="c"><b>活動省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="168" data-h="15" data-f="9">'+E(v("ref"))+'</div></td></tr>'
- +'<tr class="fb"><td class="c"><b>家長反饋</b></td><td colspan="3" class="tt"><div class="tx" data-w="168" data-h="12" data-f="9">'+E(v("fb"))+'</div><div class="sgn">家長簽名：</div></td></tr></table>';
+ for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt"><div class="tx" data-w="66" data-h="32" data-f="16">'+E(v("t"+i))+'</div></td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
+ h+='<tr class="rf"><td class="c"><b>活動省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="166" data-h="17" data-f="16">'+E(v("ref"))+'</div></td></tr>'
+ +'<tr class="fb"><td class="c"><b>家長反饋</b></td><td colspan="3" class="tt"><div class="tx" data-w="166" data-h="14" data-f="16">'+E(v("fb"))+'</div><div class="sgn">家長簽名：</div></td></tr></table>';
  P.innerHTML=h;
  P.querySelectorAll(".pp").forEach(function(td){var o=document.querySelector('.ph[data-k="'+td.dataset.p+'"] img');if(o){var im=new Image();im.src=o.src;im.style.objectPosition=o.style.objectPosition||"50% 50%";td.firstChild.appendChild(im)}});
  var m=document.getElementById("fitm");if(!m){m=document.createElement("div");m.id="fitm";m.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;word-break:break-all;line-height:1.35;padding:0";document.body.appendChild(m)}
  P.querySelectorAll(".tx").forEach(function(d){m.style.width=d.dataset.w+"mm";m.textContent=d.textContent;var lim=document.createElement("div");lim.style.height=d.dataset.h+"mm";document.body.appendChild(lim);var H=lim.offsetHeight;lim.remove();
   var pt=+d.dataset.f;while(pt>5.5){m.style.fontSize=pt+"pt";if(m.offsetHeight<=H)break;pt-=0.5}d.style.fontSize=pt+"pt";d.dataset.pt=pt});
  // 五個領域的字級統一用最小的那一格，避免某一週字多時，只有那一格字變小、格式看起來跑掉
- var ds=[].slice.call(P.querySelectorAll('.tx[data-w="67"]')),mn=Math.min.apply(null,ds.map(function(d){return+d.dataset.pt}));ds.forEach(function(d){d.style.fontSize=mn+"pt"})}
+ var ds=[].slice.call(P.querySelectorAll('.tr-dm,.dm .tx')),mn=Math.min.apply(null,ds.map(function(d){return+d.dataset.pt}));ds.forEach(function(d){d.style.fontSize=mn+"pt"})}
 window.addEventListener("beforeprint",function(){try{syncPt();buildPrt()}catch(e){}});
 var GK={"嫩芽班（0–11 個月）":"s1","花曦班（12–20 個月）":"h2","晴空班（21–36 個月）":"q","0–3 個月":"s1","4–6 個月":"s2","7–12 個月":"h1","13–18 個月":"h2","19–24 個月":"q"};
 ["kid","cls","tch","d1","d2"].forEach(function(k){if(!S.f[k]&&Q.get(k))S.f[k]=Q.get(k)});
@@ -215,7 +215,7 @@ document.getElementById("rf").onclick=function(){if(confirm("要用課程內容�
 document.getElementById("pr").onclick=function(){syncPt();try{buildPrt()}catch(e){}
  if(window.mkPdf&&window.isTouchPrint&&isTouchPrint()){var b=this,lb=b.textContent;b.textContent="⏳ 製作 PDF 中…";b.disabled=true;
   var nm=(S.f.kid||"適性發展活動").replace(/\s+/g,"")+"-"+((S.f.d1||"").slice(5).replace("-",""))+"適性發展活動.pdf";
-  mkPdf({el:document.getElementById("mn"),margin:6,scale:2,ww:900,rows:"#prt tr",name:nm,css:"#mn{width:198mm!important;max-width:none!important;padding:0!important;margin:0!important}"}).catch(function(e){console.error(e);alert("無法製作 PDF（需要連上網路），請稍後再試，或按「下載 Word」")}).then(function(){b.textContent=lb;b.disabled=false});return}
+  mkPdf({el:document.getElementById("mn"),margin:5,scale:2,ww:900,rows:"#prt tr",name:nm,css:"#mn{width:200mm!important;max-width:none!important;padding:0!important;margin:0!important}"}).catch(function(e){console.error(e);alert("無法製作 PDF（需要連上網路），請稍後再試，或按「下載 Word」")}).then(function(){b.textContent=lb;b.disabled=false});return}
  try{window.print()}catch(e){alert("這個瀏覽器不能列印，請改用 Safari 或 Chrome 開啟，或按「下載 Word」")}};
 function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}
 function fv(k){var e=document.querySelector('[data-k="'+k+'"]');return e?e.value:""}
