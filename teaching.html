@@ -107,8 +107,8 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 <main>
 
 <p class="meta">初晴之森托嬰中心 · 115年12月 · 週一身體動作／週二社會情緒／週三語言溝通／週四認知探索／週五生活自理</p>
-<div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="月份" style="display:none"></select><button id="mp">🖨️ 列印</button></div>
-<div id="mpo"><div><b class="h">🖨️ 列印／下載</b><div class="fm"><button data-f="p" aria-pressed="true">🖨️ 列印</button><button data-f="pdf" aria-pressed="false">📄 下載 PDF</button><button data-f="doc" aria-pressed="false">📝 下載 Word</button></div><b class="h" style="font-size:15px;margin-top:4px">要哪一種內容？</b><button data-k="m">📅 整月課程總表<small>每班從新的一頁開始（嫩芽／花曦／晴空），A4 直式</small></button><button data-k="w">📖 本週詳細課程<small>每班分開，含指標、活動內容、教學資源，A4 直式</small></button><button data-k="a">📚 整月詳細課程<small>每班每週分開，A4 直式</small></button><button class="x" data-k="">取消</button></div></div>
+<div class="eb"><button id="eb">✏️ 編輯</button><button id="er" style="display:none">還原全部修改</button><span style="flex:1"></span><select id="mpm" aria-label="月份" style="display:none"></select><button id="mt" title="所有月份、每班每週一頁">📑 輸出總表</button><button id="mp">🖨️ 列印</button></div>
+<div id="mpo"><div><b class="h">🖨️ 列印／下載</b><div class="fm"><button data-f="p" aria-pressed="true">🖨️ 列印</button><button data-f="pdf" aria-pressed="false">📄 下載 PDF</button><button data-f="doc" aria-pressed="false">📝 下載 Word</button></div><b class="h" style="font-size:15px;margin-top:4px">要哪一種內容？</b><button data-k="m">📅 整月課程總表<small>每班從新的一頁開始（嫩芽／花曦／晴空），A4 直式</small></button><button data-k="w">📖 本週詳細課程<small>每班分開，含指標、活動內容、教學資源，A4 直式</small></button><button data-k="a">📚 整月詳細課程<small>每班每週分開，A4 直式</small></button><button data-k="t">📑 全部課程總表<small>所有月份，每班每週一頁，A4 直式</small></button><button class="x" data-k="">取消</button></div></div>
 <div class="book" style="border-left-color:#eba890">🏡 <span id="thm">12</span>月主題：<b id="th"></b></div>
 <div class="book" id="ext" style="border-left-color:#9dbfae"></div>
 <div class="book">📖 本週繪本：<span id="bk">《快樂小寶貝》（小康軒「寶寶情緒小書」系列硬頁書，書店標示適讀 0–3 歲；同系列還有《傷心小娃娃》）</span></div>
@@ -122,7 +122,7 @@ body{background-color:#fdf8ee!important;background-image:radial-gradient(#e9dcc3
 <div class="fest" id="notes"></div>
 </main>
 <div id="ov"><div id="sh"></div></div>
-<script src="curriculum.js?v=20261223"></script>
+<script src="curriculum.js?v=20261224"></script>
 <script type="text/plain" data-app>
 // 課程資料：以每週週一日期為 key，再依月齡組 s1(0-3) s2(4-6) h1(7-12) h2(13-18) q(19-24)
 // 每筆：[活動名稱, 指標, 活動內容, 教學資源[]]，依序為週一至週五
@@ -357,6 +357,10 @@ function mDetail(ym,weeks){var WD="日一二三四五六",th=ED.theme[ym]||(wind
    '<table><colgroup><col style="width:28mm"><col></colgroup><tbody>'+rows+'</tbody></table>'+
    '<footer><span>※ 課程會依寶寶狀況彈性調整</span><span>托育人員簽名：＿＿＿＿＿＿＿＿</span></footer></section>'})});return h}
 
+// 📑 課程活動總表：所有月份、每班每週一頁（同一週不重複）
+function mAll(){var h="",keep=MCL,seen={};MCL=keep.slice();
+ keep.forEach(function(cl){MCL=[cl];seen={};mMonths().forEach(function(ym){var ws=mWeeks(ym).filter(function(w){if(seen[w])return false;seen[w]=1;return true});if(ws.length)h+=mDetail(ym,ws)})});
+ MCL=keep;return h}
 // 📝 下載 Word：用 Word 可開啟的 .doc（HTML 格式），表格可直接再編輯
 function mWord(box,land,name){var c=box.cloneNode(true),logo=new URL("logo-t.png",document.baseURI).href;
  (function walk(o,k){if(o.nodeType!==1)return;var cs=getComputedStyle(o),st=[],tg=o.tagName;
@@ -385,12 +389,14 @@ function mWord(box,land,name){var c=box.cloneNode(true),logo=new URL("logo-t.png
 (function(){var sel=document.getElementById("mpm"),ms=mMonths();
  sel.innerHTML=ms.map(function(m){return'<option value="'+m+'"'+(m===MK?" selected":"")+'>'+(+m.slice(0,4)-1911)+"年"+(+m.slice(5))+'月</option>'}).join("");
  if(ms.length>1)sel.style.display="";sel.onchange=function(){if(EDIT){alert("請先按「完成編輯」再切換月份");sel.value=MK;return}setMonth(sel.value)};
+ document.getElementById("mt").onclick=function(){if(EDIT){alert("請先按「完成編輯」再輸出");return}var f=FMT;FMT="pdf";go("t").finally(function(){FMT=f})};
  var ov=document.getElementById("mpo");document.getElementById("mp").onclick=function(){if(EDIT){alert("請先按「完成編輯」再列印");return}ov.style.display="block"};
  var FMT="p";ov.onclick=function(e){var k=e.target.closest("button");if(k&&k.dataset.f){FMT=k.dataset.f;[].forEach.call(ov.querySelectorAll("[data-f]"),function(x){x.setAttribute("aria-pressed",x===k)});return}if(e.target===ov||(k&&!k.dataset.k)){ov.style.display="none";return}if(k){ov.style.display="none";go(k.dataset.k)}};
  async function go(kind){var b=document.getElementById("mp"),ym=sel.value||MK,box=document.getElementById("mprt");
   if(!box){box=document.createElement("div");box.id="mprt";document.body.appendChild(box)}
   var land=kind==="m",ttl=(+ym.slice(0,4)-1911)+"年"+(+ym.slice(5))+"月";box.className=land?"mo":"dp";
-  box.innerHTML=land?mBuild(ym):mDetail(ym,kind==="w"?[WK]:mWeeks(ym));var nm=land?ttl+"課程活動表.pdf":(kind==="w"?ttl+"教學課程（"+WK.slice(5).replace("-","")+"週）.pdf":ttl+"教學課程（整月）.pdf");
+  box.innerHTML=land?mBuild(ym):kind==="t"?mAll():mDetail(ym,kind==="w"?[WK]:mWeeks(ym));var nm=land?ttl+"課程活動表.pdf":kind==="t"?"初晴之森課程活動總表.pdf":(kind==="w"?ttl+"教學課程（"+WK.slice(5).replace("-","")+"週）.pdf":ttl+"教學課程（整月）.pdf");
+  if(kind==="t"&&!box.innerHTML){alert("目前沒有課程可以輸出");return}
   await Promise.all([].map.call(box.querySelectorAll("img"),function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r})}));
   if(FMT==="doc"){mWord(box,false,nm.replace(/\.pdf$/,".doc"));return}
   if((FMT==="pdf"||(window.isTouchPrint&&isTouchPrint()))&&window.mkPdf){b.disabled=true;var t0=b.textContent;b.textContent="⏳ 製作 PDF 中…";document.body.classList.add("mp");
