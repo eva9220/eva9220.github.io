@@ -60,6 +60,8 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
   .sec{box-shadow:none;border:1px solid #999}
   main{max-width:none}
 }
+.mt{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:14px}.mt th,.mt td{border:1px solid var(--line,#e3e0d6);padding:4px 6px;vertical-align:top;text-align:left}.mt th{background:#f6efe0;white-space:nowrap}
+.sec.kid .full input[type=text]{width:100%}
 </style>
 </head>
 <body>
@@ -107,6 +109,52 @@ const CLASSES = [
 ];
 const TYPES = ["事假", "病假", "特休"];
 let KIDS = [];
+// ===== 廚房／行政 交接範例 =====
+const DEPT_FIELDS = {
+  "廚房": [
+    { k: "prep", t: "checks", l: "請假前已完成", o: ["食材已採買", "副食品已分裝冷凍", "點心已備料", "過敏幼兒餐點已標示", "冰箱食材已標日期"] },
+    { k: "buy", t: "radio", l: "請假期間食材採買", o: ["不需要", "已訂好外送", "請代理人採買（清單寫在下方）"] },
+    { k: "allergy", t: "text", l: "過敏／特殊飲食幼兒提醒" },
+    { k: "clean", t: "checks", l: "代理人需完成的清潔", o: ["餐具清洗消毒", "奶瓶消毒", "廚房地板", "流理台／爐台", "廚餘及垃圾", "食物留樣"] },
+    { k: "note", t: "area", l: "其它說明（採買清單、食材放置位置等）" }
+  ],
+  "行政": [
+    { k: "todo", t: "checks", l: "請假期間需代理的工作", o: ["接聽電話／LINE 回覆", "家長接送與簽到", "收費／開收據", "參觀預約接待", "幼兒出缺勤登錄", "整合系統資料登錄", "公文／函件收發", "零用金支出登記"] },
+    { k: "visit", t: "text", l: "已預約的參觀／訪客（日期、時間、姓名）" },
+    { k: "reply", t: "text", l: "需回覆的家長或廠商" },
+    { k: "due", t: "text", l: "期限內必須完成的事（例：1/5 前收費）" },
+    { k: "where", t: "text", l: "文件／印章／收據本放置位置" },
+    { k: "note", t: "area", l: "其它說明" }
+  ]
+};
+const MLBL = ["水果（7-12個月）", "水果（12個月以上）", "午餐（7-12個月）", "午餐（12個月以上）", "點心（7-12個月）", "點心（12個月以上）"];
+function guideMenu() { try { return JSON.parse((parent && parent.KV && parent.KV.getItem("guide:v2")) || "{}") || {}; } catch (e) { return {}; } }
+// 與採買清單／餐點表相同：每月第幾週（週一起算）用第 (週次 % 4) 份循環菜單
+function menuOfDay(iso) {
+  const S = guideMenu(), Q = S.q || {}, y = +iso.slice(0, 4), m = +iso.slice(5, 7), dd = +iso.slice(8, 10), mon = iso.slice(0, 7);
+  let M = Q[mon] && Q[mon].b ? Q[mon] : null, h = M ? M.h || "" : "";
+  if (!M) { const pk = Object.keys(Q).filter((k) => /^\d{4}-\d\d$/.test(k) && k < mon && Q[k].b).sort().pop(); M = pk ? Q[pk] : null; h = ""; }
+  if (!M) return null;
+  const hol = {}; String(h).split(/\r?\n/).forEach((l) => { const x = l.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})\s*日?[\s　]*(.*)$/); if (x && +x[1] === m) hol[+x[2]] = x[3].trim() || "放假"; });
+  let wk = -1, last = null, row = null;
+  for (let i = 1; i <= dd; i++) { const w = new Date(y, m - 1, i).getDay(); if (w < 1 || w > 5) continue; const k = new Date(y, m - 1, i - (w - 1)).getTime(); if (k !== last) { wk++; last = k; } if (i === dd) row = M.b[wk % 4] ? M.b[wk % 4][w - 1] : null; }
+  return { row, hol: hol[dd] || "" };
+}
+function menuHTML(start, end) {
+  if (!start) return `<p class="lbl">先選請假日期，這裡會自動列出當天要煮的菜。</p>`;
+  const WK = "日一二三四五六", out = [];
+  const a = new Date(start), b = new Date(end || start);
+  for (let t = new Date(a); t <= b && out.length < 31; t.setDate(t.getDate() + 1)) {
+    const w = t.getDay(), iso = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    if (w === 0 || w === 6) continue;
+    const r = menuOfDay(iso), lab = `${t.getMonth() + 1}/${t.getDate()}（${WK[w]}）`;
+    if (!r || !r.row) { out.push(`<tr><th>${lab}</th><td colspan="2">餐點表還沒有這個月的菜單</td></tr>`); continue; }
+    if (r.hol) { out.push(`<tr><th>${lab}</th><td colspan="2">${esc(r.hol)}（不供餐）</td></tr>`); continue; }
+    out.push(`<tr><th rowspan="3">${lab}</th><td>水果</td><td>${esc(r.row[0])}／${esc(r.row[1])}</td></tr><tr><td>午餐</td><td>${esc(r.row[2])}／${esc(r.row[3])}</td></tr><tr><td>點心</td><td>${esc(r.row[4])}／${esc(r.row[5])}</td></tr>`);
+  }
+  return out.length ? `<table class="mt"><tr><th>日期</th><th>餐別</th><th>7-12個月／12個月以上</th></tr>${out.join("")}</table>` : `<p class="lbl">請假期間沒有上課日。</p>`;
+}
+
 // 由出生日期推算班別（嫩芽 0–11、花曦 12–20、晴空 21–36 個月）
 function kidMonths(b, on) { if (!b) return null; const x = new Date(b), y = on ? new Date(on) : new Date(); if (isNaN(x)) return null; let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (y.getDate() < x.getDate()) m--; return m; }
 function kidClass(b, on) { const m = kidMonths(b, on); return m == null ? "" : m < 12 ? "嫩芽班" : m <= 20 ? "花曦班" : "晴空班"; }
@@ -351,7 +399,12 @@ function renderForm() {
       ${ro ? "" : `<p class="lbl" style="margin-top:8px">請直接在方框內簽名（手機可用手指）</p>`}
     </div>`;
 
-  $("form").innerHTML = basic + kids + tail;
+  const DF = DEPT_FIELDS[d.cls], dv = d.dept || {};
+  const dept = DF ? `<div class="sec kid"><h2>${d.cls}交接事項</h2>
+    ${d.cls === "廚房" ? `<div class="lbl">請假期間菜單（自動帶入餐點表）</div>${menuHTML(d.start, d.end)}` : ""}
+    <div class="grid">${DF.map((f) => `<div class="full"><div class="lbl">${esc(f.l)}</div>${inputHTML("dept." + f.k, f, dv[f.k], ro)}</div>`).join("")}</div></div>` : "";
+  $("form").innerHTML = basic + kids + dept + tail;
+  $("form").querySelectorAll('[data-p="start"],[data-p="end"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").querySelectorAll('[data-p="name"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").querySelectorAll('[data-p="cls"]').forEach((r) => (r.onchange = () => { const f = collect(); Object.assign(EDIT.data, f); Object.values(EDIT.data.kids || {}).forEach((k) => (k.name = "")); renderForm(); }));
   $("form").classList.toggle("ro", ro);
