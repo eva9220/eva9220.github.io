@@ -110,6 +110,15 @@ const RESP = ["了解，回家持續觀察", "家長將自行帶去就醫", "要
 const FOLLOW = ["隔天到園狀況良好", "傷口已癒合／消腫", "已回診", "仍需持續觀察"];
 const IMPROVE = ["加裝防撞條／護角", "移除或固定危險物品", "調整活動動線", "加強該區看護人力", "設備檢修或更換", "提醒同儕互動規範", "托育人員再教育"];
 let KIDS = [];
+// 由出生日期推算班別（嫩芽 0–11、花曦 12–20、晴空 21–36 個月）
+function kidMonths(b, on) { if (!b) return null; const x = new Date(b), y = on ? new Date(on) : new Date(); if (isNaN(x)) return null; let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (y.getDate() < x.getDate()) m--; return m; }
+function kidClass(b, on) { const m = kidMonths(b, on); return m == null ? "" : m < 12 ? "嫩芽班" : m <= 20 ? "花曦班" : "晴空班"; }
+function loadKids(cb) {
+  const parse = (s) => { try { return (JSON.parse(s || "[]") || []).filter((k) => k && k.n); } catch (e) { return []; } };
+  try { if (parent && parent.KV) { cb(parse(parent.KV.getItem("ccKids"))); return; } } catch (e) {}
+  SF.watchDoc("kv", "ccKids#0", (d) => cb(parse(d && d.d)));
+}
+
 
 let ME = null, IS_MGR = false, ITEMS = [], EDIT = null, MON = "";
 const $ = (id) => document.getElementById(id);
@@ -139,8 +148,7 @@ SF.gate((u) => {
   $("btnRev").onclick = review;
   $("btnPrint").onclick = () => { collect(); $("pv").innerHTML = printHTML(EDIT.data); setTimeout(() => window.print(), 300); };
   $("selMon").onchange = () => { MON = $("selMon").value; render(); };
-  // 幼兒名冊（幼兒名冊頁的 ccKids）：讓幼兒姓名可以直接點選
-  SF.watchDoc("kv", "ccKids#0", (d) => { try { KIDS = (JSON.parse((d && d.d) || "[]") || []).map((k) => k.n).filter(Boolean); } catch (e) { KIDS = []; } if (EDIT && !$("editView").hidden) { collect(); renderForm(); } });
+  loadKids((ks) => { KIDS = ks; if (EDIT && !$("editView").hidden) { collect(); renderForm(); } });
   SF.watch(COL, (items) => { ITEMS = items.filter((x) => x.type === "accident"); render(); });
 });
 
@@ -157,6 +165,7 @@ const tag = (it) => it.reviewed ? '<span class="tag rev">✅ 主任已審閱</sp
 
 function openEdit(it) {
   EDIT = it ? { id: it.id, data: JSON.parse(JSON.stringify(it)) } : { id: null, data: blank() };
+  if (!it) { const c = CLASSES.find((c) => KIDS.some((k) => kidClass(k.b) === c)); if (c) EDIT.data.cls = c; }
   delete EDIT.data.id;
   $("listView").hidden = true; $("editView").hidden = false;
   renderForm(); window.scrollTo(0, 0);
@@ -173,11 +182,13 @@ function renderForm() {
   $("stateTag").innerHTML = EDIT.id ? tag(d) : '<span class="tag new">新紀錄</span>';
   $("form").className = ro ? "ro" : "";
   const one = (k, opts) => rad(k, opts);
-  const kidOpts = [...new Set(KIDS.concat(d.kid && !KIDS.includes(d.kid) ? [d.kid] : []))];
+  const inCls = KIDS.filter((k) => { const c = kidClass(k.b, d.date); return !c || c === d.cls; }).map((k) => k.n);
+  const kidOpts = [...new Set(inCls.concat(d.kid && !inCls.includes(d.kid) ? [d.kid] : []))];
   $("form").innerHTML = `
   <div class="sec"><h2>一、幼兒基本資料</h2><div class="grid">
-    <div class="full fl">幼兒姓名${kidOpts.length ? one("kid", kidOpts) : ""}</div>${kidOpts.length ? "" : inp("kid", "幼兒姓名（名冊還沒有資料，請直接輸入）", "text", true)}
-    <div class="full fl">班別${one("cls", CLASSES)}</div>${inp("age", "月齡（例：14 個月）")}
+    <div class="full fl">班別（點選後會列出該班幼兒）${one("cls", CLASSES)}</div>
+    <div class="full fl">幼兒姓名${kidOpts.length ? one("kid", kidOpts) : '<span class="sum">此班名冊沒有幼兒，請直接輸入</span>'}</div>${kidOpts.length ? "" : inp("kid", "幼兒姓名", "text", true)}
+    ${inp("age", "月齡（點選幼兒自動帶入）")}
     <div class="full fl">當時照顧的托育人員${chk("staffs", STAFF)}</div>
   </div></div>
   <div class="sec"><h2>二、事故發生經過</h2><div class="grid">
@@ -226,6 +237,8 @@ function renderForm() {
   $("btnSave").hidden = $("btnDone").hidden = ro;
   $("btnRev").hidden = !(IS_MGR && EDIT.id);
   $("btnRev").textContent = d.reviewed ? "取消審閱" : "✅ 主任已審閱";
+  $("form").querySelectorAll('[data-r="cls"]').forEach((r) => (r.onchange = () => { collect(); EDIT.data.kid = ""; EDIT.data.age = ""; renderForm(); }));
+  $("form").querySelectorAll('[data-r="kid"]').forEach((r) => (r.onchange = () => { collect(); const k = KIDS.find((x) => x.n === EDIT.data.kid); const m = k && kidMonths(k.b, EDIT.data.date); if (m != null) EDIT.data.age = m + " 個月"; renderForm(); }));
   $("form").querySelectorAll('[data-r="hospital"],[data-r="report"]').forEach((r) => (r.onchange = () => { collect(); renderForm(); }));
   $("form").querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { collect(); EDIT.data.photos.splice(+b.dataset.del, 1); renderForm(); }));
   const fi = $("phIn");
