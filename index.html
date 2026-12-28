@@ -2858,10 +2858,10 @@ main{max-width:640px;margin:0 auto;padding:16px 14px}
     <h3>📝 請假交接單 <span class="tag">可使用</span></h3>
     <small>請假申請與交接事項記錄，每位幼兒各一段交接</small>
   </a>
-  <div class="card off">
-    <h3>⚠️ 事故單</h3>
-    <small>尚未開放</small>
-  </div>
+  <a class="card" href="accident.html">
+    <h3>⚠️ 事故單 <span class="tag">可使用</span></h3>
+    <small>幼兒事故傷害紀錄：經過、傷勢、處理方式、通知家長、照片，可列印成紙本表單</small>
+  </a>
   <div class="card off">
     <h3>🦠 個案異常表</h3>
     <small>尚未開放</small>
@@ -3311,6 +3311,307 @@ async function toggleReviewed() {
   await saveCal();
   EDIT.data = data;
   renderForm();
+}
+<\/script>
+</body>
+</html>
+</script>
+<script type="text/plain" id="pg-accident"><!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幼兒事故傷害紀錄表｜初晴之森托嬰中心</title>
+<style>
+:root{--bg:#fbf6ef;--ink:#4d4a47;--sub:#8a7d68;--line:#e3e0d6;--g:#86ab98;--red:#c96d5f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:40px}
+.top{background:#f8dcd5;border-bottom:3px solid #d9a497;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.top a{color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;background:#fff;font-size:14px;white-space:nowrap}
+.top b{font-size:18px;letter-spacing:.06em}
+main{max-width:760px;margin:0 auto;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select,input,textarea,button{font:inherit;font-size:15px}
+select,input,textarea{border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink);min-width:0;max-width:100%}
+textarea{width:100%;min-height:76px}
+button{border:1.5px solid var(--g);background:#fff;color:var(--ink);border-radius:99px;padding:7px 14px;cursor:pointer}
+button.primary{background:var(--g);color:#fff}
+button.mgr{border-color:#d2a35c;color:#7a5a1c}
+.sum{font-size:14px;color:var(--sub);margin-bottom:8px}
+.item{display:block;width:100%;text-align:left;background:#fff;border:0;border-left:7px solid var(--red);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 3px 0 var(--line);cursor:pointer}
+.item b{font-size:16px}.item small{color:var(--sub);display:block}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:0 8px;margin-left:6px;background:#eef0ea;color:#6b6457}
+.tag.new{background:#f8dcd5;color:#a4493a}.tag.ok{background:#dfe9f5;color:#3c5f86}.tag.rev{background:#e2f0e6;color:#2f6b45}
+.sec{background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 3px 0 var(--line)}
+.sec h2{font-size:16px;margin:0 0 10px;color:#5f5a52}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .full{grid-column:1/-1}
+.grid label,.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+.grid label input,.grid label select,.grid label textarea{color:var(--ink);font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:15px;color:var(--ink)}
+.opts label{display:inline-flex;align-items:center;gap:4px}
+.tip{font-size:13px;color:var(--sub);background:#fff8e6;border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.ph{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ph div{position:relative}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ph button{position:absolute;top:4px;right:4px;padding:0 8px;background:#fff;border-color:var(--red);color:var(--red)}
+.ro input,.ro select,.ro textarea{background:#f4f1ea;color:#555}
+/* 列印版（像紙本表單） */
+#pv{display:none}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+@page{size:A4;margin:10mm}
+@media print{
+  body{background:#fff;padding:0;font-size:11pt}
+  .top,main>*{display:none!important}
+  #pv{display:block!important}
+}
+#pv{width:186mm;margin:0 auto}
+#pv h1{text-align:center;font-size:16pt;margin:0}
+#pv h2{text-align:center;font-size:14pt;margin:0 0 3mm;letter-spacing:3mm}
+#pv table{width:100%;border-collapse:collapse;table-layout:fixed}
+#pv td,#pv th{border:1px solid #333;padding:1.1mm 1.8mm;vertical-align:top;word-break:break-all;font-size:10pt;line-height:1.45}
+#pv th{background:#f3ead7;width:22mm;font-weight:normal;text-align:center;vertical-align:middle}
+#pv .sh{background:#e2efe6;text-align:left;font-weight:bold}
+#pv .pp{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm}
+#pv .pp img{width:100%;max-height:62mm;object-fit:contain}
+#pv .sg td{height:14mm}
+#pv .sh{padding:.8mm 1.8mm}
+#pv .ft{font-size:9pt;color:#666;margin-top:2mm}
+</style>
+</head>
+<body>
+<div class="top"><a href="forms.html">← 各式表單</a><b>⚠️ 幼兒事故傷害紀錄表</b></div>
+<main>
+  <section id="listView">
+    <div class="tip">發生事故時：①先處理傷勢（必要時撥 119、一位老師陪同就醫）②立即通知主任與家長 ③保留監視器畫面與照片 ④當天完成這張紀錄表。<br>重大傷害（送醫、骨折、頭部撞擊、意識改變等）需通報社會局。</div>
+    <div class="bar">
+      <select id="selMon"></select>
+      <button class="primary" id="btnNew">＋ 新增事故紀錄</button>
+    </div>
+    <div class="sum" id="sum"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="editView" hidden>
+    <div class="bar">
+      <button id="btnBack">← 返回列表</button>
+      <span id="stateTag"></span>
+    </div>
+    <form id="form" onsubmit="return false"></form>
+    <div class="bar">
+      <button id="btnSave">儲存</button>
+      <button class="primary" id="btnDone">填寫完成</button>
+      <button class="mgr" id="btnRev" hidden>主任已審閱</button>
+      <button id="btnPrint">🖨️ 列印 / 存成 PDF</button>
+    </div>
+  </section>
+</main>
+<div id="pv"></div>
+
+<script type="module">
+const SF = parent.__SF;
+
+const COL = "records";            // 事故紀錄存在 records（type: accident）
+const CLASSES = ["花曦班", "嫩芽班", "晴空班"];
+const PLACES = ["教室", "遊戲區", "睡眠區", "用餐區", "尿布更換區", "盥洗室", "走廊／樓梯", "戶外", "其他"];
+const KINDS = ["跌倒", "碰撞", "夾傷", "抓傷／咬傷", "燙傷", "割傷／擦傷", "噎到／異物", "過敏反應", "其他"];
+const PARTS = ["頭部", "臉部", "眼睛", "口腔／牙齒", "頸部", "手臂／手", "腿／腳", "軀幹", "其他"];
+const FIRST = ["冰敷", "清潔消毒", "止血包紮", "擦藥", "觀察生命徵象", "安撫情緒", "其他"];
+const NOTIFY = ["電話", "LINE", "當面告知"];
+
+let ME = null, IS_MGR = false, ITEMS = [], EDIT = null, MON = "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const nowT = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const roc = (s) => { if (!s) return "　　年　　月　　日"; const p = s.split("-"); return (+p[0] - 1911) + " 年 " + (+p[1]) + " 月 " + (+p[2]) + " 日"; };
+const blank = () => ({
+  type: "accident", owner: ME.email, status: "草稿", reviewed: false, createdAt: new Date().toISOString(),
+  kid: "", cls: CLASSES[0], age: "", date: today(), time: nowT(), place: "", placeNote: "",
+  kinds: [], kindNote: "", parts: [], partNote: "", staff: "", witness: "", story: "", injury: "",
+  conscious: "清醒、反應正常", first: [], firstNote: "", handle: "",
+  hospital: "否", hosName: "", hosTime: "", hosWith: "", diagnosis: "",
+  notifyTime: "", notifyWay: [], notifier: "", parentResp: "",
+  report: "否", reportTime: "", reportTo: "", cctv: "已保存",
+  follow: "", improve: "", writer: "", writeDate: today(), photos: []
+});
+
+SF.gate((u) => {
+  ME = u; IS_MGR = u.role === "admin" || u.role === "supervisor";
+  $("btnNew").onclick = () => openEdit(null);
+  $("btnBack").onclick = () => { EDIT = null; $("editView").hidden = true; $("listView").hidden = false; render(); };
+  $("btnSave").onclick = () => save(false);
+  $("btnDone").onclick = () => save(true);
+  $("btnRev").onclick = review;
+  $("btnPrint").onclick = () => { collect(); $("pv").innerHTML = printHTML(EDIT.data); setTimeout(() => window.print(), 300); };
+  $("selMon").onchange = () => { MON = $("selMon").value; render(); };
+  SF.watch(COL, (items) => { ITEMS = items.filter((x) => x.type === "accident"); render(); });
+});
+
+function render() {
+  const mons = [...new Set(ITEMS.map((x) => (x.date || "").slice(0, 7)).filter(Boolean).concat(today().slice(0, 7)))].sort().reverse();
+  if (!MON) MON = mons[0];
+  $("selMon").innerHTML = `<option value="all"${MON === "all" ? " selected" : ""}>全部月份</option>` + mons.map((m) => `<option value="${m}"${m === MON ? " selected" : ""}>${+m.slice(0, 4) - 1911} 年 ${+m.slice(5)} 月</option>`).join("");
+  const rows = ITEMS.filter((x) => MON === "all" || (x.date || "").startsWith(MON)).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  $("sum").textContent = `共 ${rows.length} 筆` + (IS_MGR ? `，待審閱 ${rows.filter((x) => !x.reviewed).length} 筆` : "");
+  $("list").innerHTML = rows.length ? rows.map((it) => `<button class="item" data-id="${it.id}"><b>${esc(it.kid || "（未填姓名）")}・${esc((it.kinds || []).join("、") || "事故")}</b>${tag(it)}<small>${esc(it.date)} ${esc(it.time)}｜${esc(it.place || "")}｜填表：${esc(it.writer || "")}</small></button>`).join("") : '<p class="sum" style="text-align:center">這個月沒有事故紀錄 👍</p>';
+  $("list").querySelectorAll(".item").forEach((b) => (b.onclick = () => openEdit(ITEMS.find((x) => x.id === b.dataset.id))));
+}
+const tag = (it) => it.reviewed ? '<span class="tag rev">✅ 主任已審閱</span>' : it.status === "完成" ? '<span class="tag ok">已完成・待審閱</span>' : '<span class="tag new">草稿</span>';
+
+function openEdit(it) {
+  EDIT = it ? { id: it.id, data: JSON.parse(JSON.stringify(it)) } : { id: null, data: blank() };
+  delete EDIT.data.id;
+  $("listView").hidden = true; $("editView").hidden = false;
+  renderForm(); window.scrollTo(0, 0);
+}
+const canEdit = () => IS_MGR || (EDIT.data.owner === ME.email && !EDIT.data.reviewed);
+
+function renderForm() {
+  const d = EDIT.data, ro = !canEdit(), dis = ro ? " disabled" : "";
+  const inp = (k, l, t = "text", full) => `<label${full ? ' class="full"' : ""}>${l}<input type="${t}" data-k="${k}" value="${esc(d[k])}"${dis}></label>`;
+  const ta = (k, l, ph = "") => `<label class="full">${l}<textarea data-k="${k}" placeholder="${esc(ph)}"${dis}>${esc(d[k])}</textarea></label>`;
+  const sel = (k, l, opts) => `<label>${l}<select data-k="${k}"${dis}>${opts.map((o) => `<option${o === d[k] ? " selected" : ""}>${o}</option>`).join("")}</select></label>`;
+  const chk = (k, opts) => `<div class="opts">${opts.map((o) => `<label><input type="checkbox" data-m="${k}" value="${o}"${(d[k] || []).includes(o) ? " checked" : ""}${dis}>${o}</label>`).join("")}</div>`;
+  const rad = (k, opts) => `<div class="opts">${opts.map((o) => `<label><input type="radio" name="${k}" data-r="${k}" value="${o}"${d[k] === o ? " checked" : ""}${dis}>${o}</label>`).join("")}</div>`;
+  $("stateTag").innerHTML = EDIT.id ? tag(d) : '<span class="tag new">新紀錄</span>';
+  $("form").className = ro ? "ro" : "";
+  $("form").innerHTML = `
+  <div class="sec"><h2>一、幼兒基本資料</h2><div class="grid">
+    ${inp("kid", "幼兒姓名")}${sel("cls", "班別", CLASSES)}${inp("age", "月齡（例：14 個月）")}${inp("staff", "當時照顧的托育人員")}
+  </div></div>
+  <div class="sec"><h2>二、事故發生經過</h2><div class="grid">
+    ${inp("date", "發生日期", "date")}${inp("time", "發生時間", "time")}
+    ${sel("place", "發生地點", [""].concat(PLACES))}${inp("placeNote", "地點補充（例：教室積木區）")}
+    <div class="full fl">事故類型${chk("kinds", KINDS)}</div>${inp("kindNote", "其他類型說明", "text", true)}
+    ${inp("witness", "在場人員／目擊者", "text", true)}
+    ${ta("story", "事故經過（依時間順序寫：在做什麼活動 → 怎麼發生 → 誰發現）", "例：10:20 自由遊戲時間，幼兒扶著櫃子站立時重心不穩向後跌坐，後腦輕碰軟墊，托育人員○○立即抱起查看。")}
+  </div></div>
+  <div class="sec"><h2>三、受傷情形</h2><div class="grid">
+    <div class="full fl">受傷部位${chk("parts", PARTS)}</div>${inp("partNote", "部位補充（例：右額頭）", "text", true)}
+    ${ta("injury", "傷勢描述（大小、顏色、紅腫、出血等）", "例：右額頭約 1 公分紅腫，無出血、無破皮。")}
+    <div class="full fl">意識與精神狀況${rad("conscious", ["清醒、反應正常", "哭鬧但可安撫", "嗜睡或反應變差", "其他（寫在下方）"])}</div>
+  </div></div>
+  <div class="sec"><h2>四、處理方式</h2><div class="grid">
+    <div class="full fl">現場處理${chk("first", FIRST)}</div>${inp("firstNote", "其他處理說明", "text", true)}
+    ${ta("handle", "處理經過（時間＋做了什麼＋誰處理）", "例：10:22 冰敷 10 分鐘並持續觀察；10:35 精神活動力正常，無嘔吐。")}
+    <div class="full fl">是否就醫${rad("hospital", ["否", "是"])}</div>
+    ${d.hospital === "是" ? inp("hosName", "醫療院所") + inp("hosTime", "送醫時間", "time") + inp("hosWith", "陪同人員") + inp("diagnosis", "醫師診斷／醫囑") : ""}
+  </div></div>
+  <div class="sec"><h2>五、通知家長</h2><div class="grid">
+    ${inp("notifyTime", "通知時間", "time")}${inp("notifier", "通知人")}
+    <div class="full fl">通知方式${chk("notifyWay", NOTIFY)}</div>
+    ${ta("parentResp", "家長回應／後續要求")}
+  </div></div>
+  <div class="sec"><h2>六、通報與證據保存</h2><div class="grid">
+    <div class="full fl">是否通報社會局${rad("report", ["否", "是"])}</div>
+    ${d.report === "是" ? inp("reportTime", "通報日期時間", "datetime-local") + inp("reportTo", "通報對象（承辦人）") : ""}
+    ${sel("cctv", "監視器畫面", ["已保存", "無監視器畫面", "尚未調閱"])}
+  </div></div>
+  <div class="sec"><h2>七、照片（最多 4 張）</h2>
+    <div class="ph">${(d.photos || []).map((u, i) => `<div><img src="${u}">${ro ? "" : `<button type="button" data-del="${i}">✕</button>`}</div>`).join("")}</div>
+    ${ro || (d.photos || []).length >= 4 ? "" : `<p><input type="file" accept="image/*" id="phIn" multiple></p>`}
+    <p class="sum">傷口照片請在通知家長並取得同意後拍攝，只拍受傷部位，避免拍到臉部與其他幼兒。</p>
+  </div>
+  <div class="sec"><h2>八、後續追蹤與改善措施</h2><div class="grid">
+    ${ta("follow", "後續追蹤（隔天狀況、回診情形）")}
+    ${ta("improve", "改善措施（環境、設備、照顧流程要怎麼調整，避免再發生）", "例：櫃子邊角加裝防撞條；自由遊戲時固定一位老師在積木區。")}
+    ${inp("writer", "填表人")}${inp("writeDate", "填表日期", "date")}
+  </div></div>`;
+  $("btnSave").hidden = $("btnDone").hidden = ro;
+  $("btnRev").hidden = !(IS_MGR && EDIT.id);
+  $("btnRev").textContent = d.reviewed ? "取消審閱" : "✅ 主任已審閱";
+  $("form").querySelectorAll('[data-r="hospital"],[data-r="report"]').forEach((r) => (r.onchange = () => { collect(); renderForm(); }));
+  $("form").querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { collect(); EDIT.data.photos.splice(+b.dataset.del, 1); renderForm(); }));
+  const fi = $("phIn");
+  if (fi) fi.onchange = async () => {
+    collect();
+    for (const f of [...fi.files].slice(0, 4 - EDIT.data.photos.length)) EDIT.data.photos.push(await shrink(f));
+    renderForm();
+  };
+}
+
+function collect() {
+  if (!canEdit()) return;
+  const d = EDIT.data, f = $("form");
+  f.querySelectorAll("[data-k]").forEach((el) => (d[el.dataset.k] = el.value));
+  ["kinds", "parts", "first", "notifyWay"].forEach((k) => (d[k] = [...f.querySelectorAll(`[data-m="${k}"]:checked`)].map((x) => x.value)));
+  ["conscious", "hospital", "report"].forEach((k) => { const x = f.querySelector(`[data-r="${k}"]:checked`); if (x) d[k] = x.value; });
+}
+
+function shrink(file) {
+  return new Promise((ok) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const m = 1000, s = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.7));
+    }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+async function save(done) {
+  collect();
+  const d = EDIT.data;
+  if (done) {
+    const miss = [];
+    if (!d.kid) miss.push("幼兒姓名"); if (!d.date) miss.push("發生日期"); if (!d.story) miss.push("事故經過");
+    if (!d.handle && !(d.first || []).length) miss.push("處理方式"); if (!d.notifyTime) miss.push("通知家長時間"); if (!d.writer) miss.push("填表人");
+    if (miss.length) { alert("還沒填完：\n" + miss.join("、")); return; }
+    d.status = "完成";
+  }
+  d.updatedAt = new Date().toISOString();
+  if (JSON.stringify(d).length > 900000) { alert("照片太大，請刪掉 1～2 張再存"); return; }
+  if (!EDIT.id) { const ref = await SF.add(COL, d); if (!ref) return; EDIT.id = ref.id; }
+  else await SF.set(COL, EDIT.id, d);
+  renderForm();
+  alert(done ? "已完成，主任會收到待審閱" : "已儲存");
+}
+
+async function review() {
+  collect();
+  EDIT.data.reviewed = !EDIT.data.reviewed;
+  EDIT.data.reviewedBy = EDIT.data.reviewed ? ME.email : "";
+  await SF.set(COL, EDIT.id, EDIT.data);
+  renderForm();
+}
+
+function printHTML(d) {
+  const L = (a, note) => [(a || []).join("、"), note].filter(Boolean).join("；") || "";
+  const tr = (cells) => "<tr>" + cells.join("") + "</tr>";
+  const th = (t, span) => `<th${span ? ` colspan="${span}"` : ""}>${t}</th>`, td = (t, span) => `<td${span ? ` colspan="${span}"` : ""}>${esc(t).replace(/\n/g, "<br>")}</td>`;
+  const sh = (t) => `<tr><td class="sh" colspan="4">${t}</td></tr>`;
+  return `<h1>臺南市私立初晴之森托嬰中心</h1><h2>幼兒事故傷害紀錄表</h2>
+  <table>
+  ${sh("一、幼兒基本資料")}
+  ${tr([th("幼兒姓名"), td(d.kid), th("班別／月齡"), td(d.cls + "　" + d.age)])}
+  ${tr([th("照顧人員"), td(d.staff), th("在場人員"), td(d.witness)])}
+  ${sh("二、事故發生經過")}
+  ${tr([th("發生時間"), td(roc(d.date) + "　" + d.time), th("發生地點"), td([d.place, d.placeNote].filter(Boolean).join("・"))])}
+  ${tr([th("事故類型"), td(L(d.kinds, d.kindNote), 3)])}
+  ${tr([th("事故經過"), td(d.story, 3)])}
+  ${sh("三、受傷情形")}
+  ${tr([th("受傷部位"), td(L(d.parts, d.partNote), 3)])}
+  ${tr([th("傷勢描述"), td(d.injury, 3)])}
+  ${tr([th("意識精神"), td(d.conscious, 3)])}
+  ${sh("四、處理方式")}
+  ${tr([th("現場處理"), td(L(d.first, d.firstNote), 3)])}
+  ${tr([th("處理經過"), td(d.handle, 3)])}
+  ${tr([th("是否就醫"), td(d.hospital === "是" ? `是　醫療院所：${d.hosName}　送醫時間：${d.hosTime}　陪同：${d.hosWith}\n診斷／醫囑：${d.diagnosis}` : "否", 3)])}
+  ${sh("五、通知家長")}
+  ${tr([th("通知時間"), td(d.notifyTime), th("通知方式"), td((d.notifyWay || []).join("、"))])}
+  ${tr([th("通知人"), td(d.notifier), th("家長回應"), td(d.parentResp)])}
+  ${sh("六、通報與證據保存")}
+  ${tr([th("通報社會局"), td(d.report === "是" ? `是　${(d.reportTime || "").replace("T", " ")}　${d.reportTo}` : "否"), th("監視器畫面"), td(d.cctv)])}
+  ${(d.photos || []).length ? sh("七、照片") + `<tr><td colspan="4"><div class="pp">${d.photos.map((u) => `<img src="${u}">`).join("")}</div></td></tr>` : ""}
+  ${sh((d.photos || []).length ? "八、後續追蹤與改善措施" : "七、後續追蹤與改善措施")}
+  ${tr([th("後續追蹤"), td(d.follow, 3)])}
+  ${tr([th("改善措施"), td(d.improve, 3)])}
+  </table>
+  <table class="sg" style="margin-top:3mm"><tr>${th("填表人")}<td>${esc(d.writer)}<br><small>${roc(d.writeDate)}</small></td>${th("主任")}<td></td>${th("家長簽名")}<td></td></tr></table>
+  <div class="ft">※ 本紀錄表依中心「緊急傷病事件處理流程」填寫，正本存中心、影本可提供家長。</div>`;
 }
 <\/script>
 </body>
