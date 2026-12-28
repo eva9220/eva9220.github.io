@@ -2980,7 +2980,8 @@ const SF = parent.__SF;
 // ===== 設定：班級、老師、幼兒（之後新增班級或老師只要改這裡）=====
 const CLASSES = [
   { name: "花曦班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
-  { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] }
+  { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "晴空班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] }
 ];
 const TYPES = ["事假", "病假", "特休", "公假", "喪假", "生理假", "家庭照顧假", "其他"];
 let KIDS = [];
@@ -3062,7 +3063,7 @@ async function saveCal() { await SF.set("kv", CAL_DOC, { items: CAL, updatedAt: 
 SF.gate((u) => {
   ME = u;
   IS_MGR = u.role === "admin" || u.role === "supervisor";
-  $("selCls").innerHTML = CLASSES.map((c) => `<option>${esc(c.name)}</option>`).join("");
+  $("selCls").innerHTML = `<option value="">全部班級</option>` + CLASSES.map((c) => `<option>${esc(c.name)}</option>`).join("");
   fillTeachers();
   $("selCls").onchange = () => { fillTeachers(); renderList(); };
   $("selTeacher").onchange = renderList;
@@ -3114,7 +3115,7 @@ function renderList() {
 // ===== 編輯 =====
 function blank() {
   return {
-    cls: $("selCls").value, teacher: $("selTeacher").value || currentClass().teachers[0],
+    cls: $("selCls").value || CLASSES[0].name, teacher: $("selTeacher").value || currentClass().teachers[0],
     owner: ME.email, status: "草稿", reviewed: false,
     date: today(), name: "", start: "", end: "", area: "", type: "事假",
     agent: "", agentQual: [], agentId: "", afterNote: "", generalNote: "",
