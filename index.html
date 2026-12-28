@@ -2979,11 +2979,12 @@ const SF = parent.__SF;
 
 // ===== 設定：班級、老師、幼兒（之後新增班級或老師只要改這裡）=====
 const CLASSES = [
-  { name: "花曦班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
-  { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
-  { name: "晴空班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] }
+  { name: "花曦班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "晴空班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "廚房", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [] }
 ];
-const TYPES = ["事假", "病假", "特休", "公假", "喪假", "生理假", "家庭照顧假", "其他"];
+const TYPES = ["事假", "病假", "特休"];
 let KIDS = [];
 // 由出生日期推算班別（嫩芽 0–11、花曦 12–20、晴空 21–36 個月）
 function kidMonths(b, on) { if (!b) return null; const x = new Date(b), y = on ? new Date(on) : new Date(); if (isNaN(x)) return null; let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (y.getDate() < x.getDate()) m--; return m; }
@@ -3197,7 +3198,7 @@ function renderForm() {
     </div>`;
 
   // 依班別自動帶入該班幼兒（由出生日期推算班別）
-  const clsKids = KIDS.filter((k) => { const cc = kidClass(k.b, d.start); return !cc || cc === d.cls; }).map((k) => k.n);
+  const clsKids = d.cls === "廚房" ? [] : KIDS.filter((k) => { const cc = kidClass(k.b, d.start); return !cc || cc === d.cls; }).map((k) => k.n);
   const slots = c.kids.slice();
   for (let i = slots.length; i < clsKids.length; i++) slots.push({ id: "K" + (i + 1) });
   if (!ro) { d.kids = d.kids || {}; slots.forEach((kid, ki) => { const kd = d.kids[kid.id] = d.kids[kid.id] || {}; if (!kd.name && clsKids[ki]) kd.name = clsKids[ki]; }); }
@@ -3452,7 +3453,7 @@ const KINDS = ["跌倒", "碰撞", "夾傷", "抓傷／咬傷", "燙傷", "割�
 const PARTS = ["頭部", "臉部", "眼睛", "口腔／牙齒", "頸部", "手臂／手", "腿／腳", "軀幹", "其他"];
 const FIRST = ["冰敷", "清潔消毒", "止血包紮", "擦藥", "觀察生命徵象", "安撫情緒", "其他"];
 const NOTIFY = ["電話", "LINE", "當面告知"];
-const STAFF = ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"];
+const STAFF = ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"];
 const LOOKS = ["紅腫", "瘀青", "擦傷／破皮", "出血", "腫包", "抓痕", "齒痕", "燙傷紅斑", "無明顯外傷"];
 const SIZES = ["小於 1 公分", "1～3 公分", "3 公分以上"];
 const AFTER = ["精神活動力正常", "無嘔吐", "無持續哭鬧", "飲食正常", "睡眠正常", "需持續觀察"];

@@ -99,11 +99,12 @@ import { SF } from "./cloud.js";
 
 // ===== 設定：班級、老師、幼兒（之後新增班級或老師只要改這裡）=====
 const CLASSES = [
-  { name: "花曦班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
-  { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
-  { name: "晴空班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] }
+  { name: "花曦班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "晴空班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
+  { name: "廚房", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [] }
 ];
-const TYPES = ["事假", "病假", "特休", "公假", "喪假", "生理假", "家庭照顧假", "其他"];
+const TYPES = ["事假", "病假", "特休"];
 let KIDS = [];
 // 由出生日期推算班別（嫩芽 0–11、花曦 12–20、晴空 21–36 個月）
 function kidMonths(b, on) { if (!b) return null; const x = new Date(b), y = on ? new Date(on) : new Date(); if (isNaN(x)) return null; let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (y.getDate() < x.getDate()) m--; return m; }
@@ -317,7 +318,7 @@ function renderForm() {
     </div>`;
 
   // 依班別自動帶入該班幼兒（由出生日期推算班別）
-  const clsKids = KIDS.filter((k) => { const cc = kidClass(k.b, d.start); return !cc || cc === d.cls; }).map((k) => k.n);
+  const clsKids = d.cls === "廚房" ? [] : KIDS.filter((k) => { const cc = kidClass(k.b, d.start); return !cc || cc === d.cls; }).map((k) => k.n);
   const slots = c.kids.slice();
   for (let i = slots.length; i < clsKids.length; i++) slots.push({ id: "K" + (i + 1) });
   if (!ro) { d.kids = d.kids || {}; slots.forEach((kid, ki) => { const kd = d.kids[kid.id] = d.kids[kid.id] || {}; if (!kd.name && clsKids[ki]) kd.name = clsKids[ki]; }); }
