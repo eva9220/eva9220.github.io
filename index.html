@@ -2933,7 +2933,20 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
 .calbar button{padding:3px 10px}
 .note{font-size:13px;color:var(--sub);background:#fff8e6;border-radius:12px;padding:8px 12px;margin-bottom:12px}
 @media (max-width:560px){.grid{grid-template-columns:1fr}.sigs{grid-template-columns:1fr}}
+#pv{display:none}
+#pv{width:186mm;margin:0 auto;color:#000;font-size:10pt}
+#pv h1{text-align:center;font-size:14pt;margin:0;line-height:1.3}
+#pv h2{text-align:center;font-size:12.5pt;margin:0 0 2mm;letter-spacing:3mm;line-height:1.3}
+#pv table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:2mm}
+#pv td,#pv th{border:1px solid #333;padding:.7mm 1.5mm;vertical-align:top;word-break:break-all;font-size:9.5pt;line-height:1.35;text-align:left}
+#pv th{background:#f3ead7;font-weight:normal;text-align:center;vertical-align:middle}
+#pv .sh{background:#e2efe6;font-weight:bold;text-align:left}
+#pv .sg td{height:16mm;text-align:center;vertical-align:middle}
+#pv .sg img{max-width:100%;max-height:15mm}
+@page{size:A4;margin:6mm 8mm}
 @media print{
+  body>*:not(#pv){display:none!important}
+  #pv{display:block!important}
   .top,.bar,.no-print,.note,.sigclr{display:none!important}
   .sec{break-inside:avoid;page-break-inside:avoid}
   body{background:#fff}
@@ -3141,6 +3154,42 @@ async function importOld() {
   } catch (e) { console.error(e); alert("匯入失敗，請確認網路後再試"); }
   $("impGo").disabled = false;
 }
+function menuLines(start, end) {
+  if (!start) return "";
+  const WK = "日一二三四五六", out = [], b = new Date(end || start);
+  for (let t = new Date(start); t <= b && out.length < 31; t.setDate(t.getDate() + 1)) {
+    const w = t.getDay(); if (w === 0 || w === 6) continue;
+    const iso = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"), r = menuOfDay(iso), lab = `<b>${t.getMonth() + 1}/${t.getDate()}（${WK[w]}）</b>`;
+    out.push(!r || !r.row ? lab + " 餐點表沒有菜單" : r.hol ? lab + " " + esc(r.hol) + "（不供餐）" : `${lab} 水果：${esc(r.row[0])}／${esc(r.row[1])}　午餐：${esc(r.row[2])}／${esc(r.row[3])}　點心：${esc(r.row[4])}／${esc(r.row[5])}`);
+  }
+  return out.join("<br>");
+}
+function printHTML(d) {
+  const e = (v) => esc(Array.isArray(v) ? v.join("、") : v == null ? "" : v).replace(/\n/g, "<br>");
+  const roc = (x) => { if (!x) return ""; const p = x.split("-"); return (+p[0] - 1911) + "/" + (+p[1]) + "/" + (+p[2]); };
+  const agent = [d.agent, d.agentOther].filter(Boolean).join("、");
+  let h = `<h1>臺南市私立初晴之森托嬰中心</h1><h2>請假代理交接單</h2><table><colgroup><col style="width:18mm"><col><col style="width:18mm"><col><col style="width:18mm"><col></colgroup>
+  <tr><th>請假人</th><td>${e(d.name)}</td><th>班級</th><td>${e(d.cls)}</td><th>假別</th><td>${e(d.type)}</td></tr>
+  <tr><th>請假日期</th><td colspan="3">${roc(d.start)}${d.end && d.end !== d.start ? " ～ " + roc(d.end) : ""}</td><th>交接日期</th><td>${roc(d.date)}</td></tr>
+  <tr><th>代理人</th><td>${e(agent)}</td><th>資格</th><td>${e(d.agentQual)}</td><th>打掃區域</th><td>${e(d.area)}</td></tr></table>`;
+  const ks = Object.keys(d.kids || {}).map((k) => d.kids[k]).filter((k) => k && k.name);
+  for (let i = 0; i < ks.length; i += 4) {
+    const g = ks.slice(i, i + 4);
+    h += `<table><colgroup><col style="width:26mm">${g.map(() => "<col>").join("")}</colgroup><tr><td class="sh" colspan="${g.length + 1}">幼兒交接事項</td></tr><tr><th>幼兒</th>${g.map((k) => `<th>${e(k.name)}</th>`).join("")}</tr>`;
+    KID_FIELDS.filter((f) => f.k !== "name" && g.some((k) => k[f.k] && String(k[f.k]).length)).forEach((f) => { h += `<tr><th>${esc(f.l)}</th>${g.map((k) => `<td>${e(k[f.k])}</td>`).join("")}</tr>`; });
+    h += `</table>`;
+  }
+  const DF = DEPT_FIELDS[d.cls], dv = d.dept || {};
+  if (DF) {
+    h += `<table><colgroup><col style="width:26mm"><col></colgroup><tr><td class="sh" colspan="2">${esc(d.cls)}交接事項</td></tr>`;
+    if (d.cls === "廚房") h += `<tr><th>請假期間菜單<br><small>（7-12個月／12個月以上）</small></th><td>${menuLines(d.start, d.end)}</td></tr>`;
+    DF.forEach((f) => { if (dv[f.k] && String(dv[f.k]).length) h += `<tr><th>${esc(f.l)}</th><td>${e(dv[f.k])}</td></tr>`; });
+    h += `</table>`;
+  }
+  h += `<table><colgroup><col style="width:26mm"><col></colgroup><tr><td class="sh" colspan="2">其他交接事項</td></tr><tr><th>代班事後交接</th><td>${e(d.afterNote)}</td></tr><tr><th>其他需交接</th><td>${e(d.generalNote)}</td></tr></table>`;
+  h += `<table class="sg"><colgroup><col style="width:22mm"><col><col style="width:22mm"><col></colgroup><tr><th>代理人簽名</th><td>${d.sigAgent ? `<img src="${d.sigAgent}">` : ""}</td><th>主任簽名</th><td>${d.sigChief ? `<img src="${d.sigChief}">` : ""}</td></tr></table>`;
+  return h;
+}
 async function saveCal() { await SF.set("kv", CAL_DOC, { items: CAL, updatedAt: new Date().toISOString() }); }
 
 // ===== 啟動：登入與權限 =====
@@ -3160,7 +3209,7 @@ SF.gate((u) => {
   $("btnDraft").onclick = () => save("草稿");
   $("btnSubmit").onclick = () => { if (confirm("送出後將無法再修改，確定送出？")) save("已送出"); };
   $("btnReviewed").onclick = toggleReviewed;
-  $("btnPrint").onclick = () => window.print();
+  $("btnPrint").onclick = () => { Object.assign(EDIT.data, collect()); $("pv").innerHTML = printHTML(EDIT.data); setTimeout(() => window.print(), 300); };
   subscribe();
   loadKids((ks) => { KIDS = ks; if (EDIT && !$("editView").hidden) { Object.assign(EDIT.data, collect()); renderForm(); } });
   SF.watchDoc("kv", CAL_DOC, (d) => { CAL = (d && d.items) || {}; renderCal(); });
@@ -3467,6 +3516,7 @@ async function toggleReviewed() {
   renderForm();
 }
 <\/script>
+<div id="pv"></div>
 </body>
 </html>
 </script>
