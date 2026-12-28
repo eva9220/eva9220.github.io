@@ -448,7 +448,7 @@ function renderForm() {
         <div><div class="lbl">代理人簽名</div><canvas class="sig" data-sig="sigAgent" width="480" height="200"></canvas>${ro ? "" : `<button type="button" class="sigclr" data-clr="sigAgent">🧽 清除代理人簽名</button>`}</div>
         <div><div class="lbl">主任簽名</div><canvas class="sig" data-sig="sigChief" width="480" height="200"></canvas>${ro ? "" : `<button type="button" class="sigclr" data-clr="sigChief">🧽 清除主任簽名</button>`}</div>
       </div>
-      ${ro ? "" : `<p class="lbl" style="margin-top:8px">請直接在方框內簽名（手機可用手指）</p>`}
+      ${ro ? "" : `<p class="lbl" style="margin-top:8px">👆 點一下方框，會跳出大簽名板</p>`}
     </div>`;
 
   const DF = DEPT_FIELDS[d.cls], dv = d.dept || {};
@@ -462,7 +462,7 @@ function renderForm() {
   $("form").querySelectorAll('[data-p="cls"]').forEach((r) => (r.onchange = () => { const f = collect(); Object.assign(EDIT.data, f); EDIT.data.kids = {}; delete EDIT.data.kidSel; renderForm(); }));
   $("form").classList.toggle("ro", ro);
 
-  document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro));
+  document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro, cv.dataset.sig === "sigAgent" ? "代理人簽名" : "主任簽名"));
   document.querySelectorAll("[data-clr]").forEach((b) => (b.onclick = () => { const cv = document.querySelector(`canvas[data-sig="${b.dataset.clr}"]`); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.dataset.dirty = "1"; EDIT.data[b.dataset.clr] = ""; }));
 
   $("stateTag").innerHTML = EDIT.id === null
@@ -476,36 +476,46 @@ function renderForm() {
   $("btnReviewed").textContent = d.reviewed ? "取消審閱（從行事曆移除）" : "✅ 審閱通過（請假成功）";
 }
 
-function initSig(cv, existing, ro) {
-  const ctx = cv.getContext("2d");
-  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#2b3a4a";
-  if (existing) {
-    const img = new Image();
-    img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height);
-    img.src = existing;
-  }
-  if (ro) { cv.style.pointerEvents = "none"; return; }
-  let drawing = false;
-  const pos = (e) => {
-    const r = cv.getBoundingClientRect();
-    return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
+// 點簽名框 → 在最外層開大簽名板（避開 iPhone 在網頁框架內無法手寫的問題）
+function openPad(cv, label) {
+  const top = (() => { try { return window.parent && window.parent !== window && window.parent.document ? window.parent : window; } catch (e) { return window; } })();
+  const P = top.document;
+  const ov = P.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none";
+  const bs = "font:16px sans-serif;border-radius:999px;padding:8px 18px;border:1.5px solid #86ab98;background:#fff;color:#4d4a47";
+  ov.innerHTML = `<div style="background:#fff;border-radius:16px;padding:12px;width:min(96vw,760px);box-sizing:border-box">
+    <div style="font:600 17px sans-serif;color:#4d4a47;margin-bottom:8px">✍️ ${label}（用手指在框內簽名）</div>
+    <canvas width="${cv.width * 2}" height="${cv.height * 2}" style="width:100%;height:auto;border:1.5px dashed #999;border-radius:12px;touch-action:none;display:block;background:#fff"></canvas>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+      <button data-x="c" style="${bs};border-color:#c96d5f;color:#a4493a">🧽 清除</button><button data-x="n" style="${bs}">取消</button><button data-x="o" style="${bs};background:#86ab98;color:#fff">✓ 完成</button></div></div>`;
+  P.body.appendChild(ov);
+  const pc = ov.querySelector("canvas"), ctx = pc.getContext("2d");
+  ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#2b3a4a";
+  let drawing = false, ink = false;
+  const at = (x, y) => { const r = pc.getBoundingClientRect(); return [(x - r.left) * pc.width / r.width, (y - r.top) * pc.height / r.height]; };
+  const start = (x, y) => { drawing = true; ink = true; const [a, b] = at(x, y); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 0.1, b + 0.1); ctx.stroke(); };
+  const move = (x, y) => { if (!drawing) return; const [a, b] = at(x, y); ctx.lineTo(a, b); ctx.stroke(); };
+  pc.addEventListener("touchstart", (e) => { e.preventDefault(); start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  pc.addEventListener("touchmove", (e) => { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  pc.addEventListener("touchend", () => (drawing = false));
+  pc.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
+  pc.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+  top.addEventListener("mouseup", () => (drawing = false));
+  ov.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+  ov.querySelector('[data-x="c"]').onclick = () => { ctx.clearRect(0, 0, pc.width, pc.height); ink = false; };
+  ov.querySelector('[data-x="n"]').onclick = () => ov.remove();
+  ov.querySelector('[data-x="o"]').onclick = () => {
+    const c2 = cv.getContext("2d"); c2.clearRect(0, 0, cv.width, cv.height);
+    if (ink) c2.drawImage(pc, 0, 0, cv.width, cv.height);
+    cv.dataset.dirty = "1"; ov.remove();
   };
-  cv.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch") return;
-    drawing = true; cv.setPointerCapture(e.pointerId);
-    const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y);
-    cv.dataset.dirty = "1";
-  });
-  cv.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch" || !drawing) return;
-    const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke();
-  });
-  ["pointerup", "pointercancel"].forEach((ev) => cv.addEventListener(ev, (e) => { if (e.pointerType !== "touch") drawing = false; }));
-  // iPhone：在網頁框架內 pointer 事件常被捲動取消，改用 touch 事件並阻止捲動
-  const tpos = (e) => { const t = e.touches[0] || e.changedTouches[0], r = cv.getBoundingClientRect(); return [(t.clientX - r.left) * cv.width / r.width, (t.clientY - r.top) * cv.height / r.height]; };
-  cv.addEventListener("touchstart", (e) => { e.preventDefault(); drawing = true; const [x, y] = tpos(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke(); cv.dataset.dirty = "1"; }, { passive: false });
-  cv.addEventListener("touchmove", (e) => { e.preventDefault(); if (!drawing) return; const [x, y] = tpos(e); ctx.lineTo(x, y); ctx.stroke(); }, { passive: false });
-  ["touchend", "touchcancel"].forEach((ev) => cv.addEventListener(ev, () => { drawing = false; }));
+}
+function initSig(cv, existing, ro, label) {
+  const ctx = cv.getContext("2d");
+  if (existing) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height); img.src = existing; }
+  if (ro) { cv.style.pointerEvents = "none"; return; }
+  cv.style.cursor = "pointer";
+  cv.addEventListener("click", () => openPad(cv, label || "簽名"));
 }
 
 // 收集表單內容（只有可編輯時才會用到）

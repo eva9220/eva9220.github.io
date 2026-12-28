@@ -118,22 +118,46 @@ const FOLLOW = ["隔天到園狀況良好", "傷口已癒合／消腫", "已回�
 const IMPROVE = ["加裝防撞條／護角", "移除或固定危險物品", "調整活動動線", "加強該區看護人力", "設備檢修或更換", "提醒同儕互動規範", "托育人員再教育"];
 let KIDS = [];
 const SIGS = [["sigWriter", "填表人簽名"], ["sigChief", "主任簽名"], ["sigParent", "家長簽名"]];
-function initSig(cv, existing, ro) {
+// 點簽名框 → 在最外層開大簽名板（避開 iPhone 在網頁框架內無法手寫的問題）
+function openPad(cv, label) {
+  const top = (() => { try { return window.parent && window.parent !== window && window.parent.document ? window.parent : window; } catch (e) { return window; } })();
+  const P = top.document;
+  const ov = P.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none";
+  const bs = "font:16px sans-serif;border-radius:999px;padding:8px 18px;border:1.5px solid #86ab98;background:#fff;color:#4d4a47";
+  ov.innerHTML = `<div style="background:#fff;border-radius:16px;padding:12px;width:min(96vw,760px);box-sizing:border-box">
+    <div style="font:600 17px sans-serif;color:#4d4a47;margin-bottom:8px">✍️ ${label}（用手指在框內簽名）</div>
+    <canvas width="${cv.width * 2}" height="${cv.height * 2}" style="width:100%;height:auto;border:1.5px dashed #999;border-radius:12px;touch-action:none;display:block;background:#fff"></canvas>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+      <button data-x="c" style="${bs};border-color:#c96d5f;color:#a4493a">🧽 清除</button><button data-x="n" style="${bs}">取消</button><button data-x="o" style="${bs};background:#86ab98;color:#fff">✓ 完成</button></div></div>`;
+  P.body.appendChild(ov);
+  const pc = ov.querySelector("canvas"), ctx = pc.getContext("2d");
+  ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#2b3a4a";
+  let drawing = false, ink = false;
+  const at = (x, y) => { const r = pc.getBoundingClientRect(); return [(x - r.left) * pc.width / r.width, (y - r.top) * pc.height / r.height]; };
+  const start = (x, y) => { drawing = true; ink = true; const [a, b] = at(x, y); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 0.1, b + 0.1); ctx.stroke(); };
+  const move = (x, y) => { if (!drawing) return; const [a, b] = at(x, y); ctx.lineTo(a, b); ctx.stroke(); };
+  pc.addEventListener("touchstart", (e) => { e.preventDefault(); start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  pc.addEventListener("touchmove", (e) => { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  pc.addEventListener("touchend", () => (drawing = false));
+  pc.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
+  pc.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+  top.addEventListener("mouseup", () => (drawing = false));
+  ov.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+  ov.querySelector('[data-x="c"]').onclick = () => { ctx.clearRect(0, 0, pc.width, pc.height); ink = false; };
+  ov.querySelector('[data-x="n"]').onclick = () => ov.remove();
+  ov.querySelector('[data-x="o"]').onclick = () => {
+    const c2 = cv.getContext("2d"); c2.clearRect(0, 0, cv.width, cv.height);
+    if (ink) c2.drawImage(pc, 0, 0, cv.width, cv.height);
+    cv.dataset.dirty = "1"; ov.remove();
+  };
+}
+function initSig(cv, existing, ro, label) {
   const ctx = cv.getContext("2d");
-  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#2b3a4a";
   if (existing) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height); img.src = existing; }
   if (ro) { cv.style.pointerEvents = "none"; return; }
-  let drawing = false;
-  const at = (x, y) => { const r = cv.getBoundingClientRect(); return [(x - r.left) * cv.width / r.width, (y - r.top) * cv.height / r.height]; };
-  const start = (x, y) => { drawing = true; const [a, b] = at(x, y); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 0.1, b + 0.1); ctx.stroke(); cv.dataset.dirty = "1"; };
-  const move = (x, y) => { if (!drawing) return; const [a, b] = at(x, y); ctx.lineTo(a, b); ctx.stroke(); };
-  // iPhone 用 touch 事件（網頁框架內 pointer 事件會被捲動取消）；電腦用滑鼠
-  cv.addEventListener("touchstart", (e) => { e.preventDefault(); start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  cv.addEventListener("touchmove", (e) => { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  ["touchend", "touchcancel"].forEach((ev) => cv.addEventListener(ev, () => (drawing = false)));
-  cv.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
-  cv.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
-  window.addEventListener("mouseup", () => (drawing = false));
+  cv.style.cursor = "pointer";
+  cv.addEventListener("click", () => openPad(cv, label || "簽名"));
 }
 // 由出生日期推算班別（嫩芽 0–11、花曦 12–20、晴空 21–36 個月）
 function kidMonths(b, on) { if (!b) return null; const x = new Date(b), y = on ? new Date(on) : new Date(); if (isNaN(x)) return null; let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (y.getDate() < x.getDate()) m--; return m; }
@@ -261,8 +285,8 @@ function renderForm() {
   </div></div>
   <div class="sec"><h2>九、簽名</h2><div class="sigs">
     ${SIGS.map(([k, l]) => `<div><div class="fl">${l}</div><canvas class="sig" data-sig="${k}" width="480" height="170"></canvas>${ro ? "" : `<button type="button" class="sigclr" data-clr="${k}">🧽 清除${l}</button>`}</div>`).join("")}
-  </div>${ro ? "" : '<p class="sum">請直接在方框內簽名（手機可用手指）</p>'}</div>`;
-  document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro));
+  </div>${ro ? "" : '<p class="sum">👆 點一下方框，會跳出大簽名板</p>'}</div>`;
+  document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro, (SIGS.find((x) => x[0] === cv.dataset.sig) || [, "簽名"])[1]));
   document.querySelectorAll("[data-clr]").forEach((b) => (b.onclick = () => { const cv = document.querySelector(`canvas[data-sig="${b.dataset.clr}"]`); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.dataset.dirty = "1"; }));
   $("btnSave").hidden = $("btnDone").hidden = ro;
   $("btnRev").hidden = !(IS_MGR && EDIT.id);
