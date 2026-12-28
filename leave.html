@@ -54,7 +54,7 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
 .note{font-size:13px;color:var(--sub);background:#fff8e6;border-radius:12px;padding:8px 12px;margin-bottom:12px}
 @media (max-width:560px){.grid{grid-template-columns:1fr}.sigs{grid-template-columns:1fr}}
 @media print{
-  .top,.bar,.no-print,.note{display:none!important}
+  .top,.bar,.no-print,.note,.sigclr{display:none!important}
   .sec{break-inside:avoid;page-break-inside:avoid}
   body{background:#fff}
   .sec{box-shadow:none;border:1px solid #999}
@@ -62,6 +62,7 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
 }
 .mt{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:14px}.mt th,.mt td{border:1px solid var(--line,#e3e0d6);padding:4px 6px;vertical-align:top;text-align:left}.mt th{background:#f6efe0;white-space:nowrap}
 .sec.kid .full input[type=text]{width:100%}
+.sigclr{margin-top:6px;border:1.5px solid #c96d5f;color:#a4493a;background:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -114,7 +115,7 @@ const CLASSES = [
   { name: "廚房", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [] },
   { name: "行政", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞", "陳怡靜"], kids: [] }
 ];
-const TYPES = ["事假", "病假", "特休"];
+const TYPES = ["事假", "病假", "特休", "其他"];
 let KIDS = [];
 // ===== 廚房／行政 交接範例 =====
 const DEPT_FIELDS = {
@@ -444,10 +445,10 @@ function renderForm() {
     <div class="sec">
       <h2>簽名</h2>
       <div class="sigs">
-        <div><div class="lbl">代理人簽名</div><canvas class="sig" data-sig="sigAgent" width="480" height="200"></canvas></div>
-        <div><div class="lbl">主任簽名</div><canvas class="sig" data-sig="sigChief" width="480" height="200"></canvas></div>
+        <div><div class="lbl">代理人簽名</div><canvas class="sig" data-sig="sigAgent" width="480" height="200"></canvas>${ro ? "" : `<button type="button" class="sigclr" data-clr="sigAgent">🧽 清除代理人簽名</button>`}</div>
+        <div><div class="lbl">主任簽名</div><canvas class="sig" data-sig="sigChief" width="480" height="200"></canvas>${ro ? "" : `<button type="button" class="sigclr" data-clr="sigChief">🧽 清除主任簽名</button>`}</div>
       </div>
-      ${ro ? "" : `<p class="lbl" style="margin-top:8px">請直接在方框內簽名（手機可用手指）　<button type="button" id="sigClear">清除重簽</button></p>`}
+      ${ro ? "" : `<p class="lbl" style="margin-top:8px">請直接在方框內簽名（手機可用手指）</p>`}
     </div>`;
 
   const DF = DEPT_FIELDS[d.cls], dv = d.dept || {};
@@ -462,7 +463,7 @@ function renderForm() {
   $("form").classList.toggle("ro", ro);
 
   document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro));
-  if ($("sigClear")) $("sigClear").onclick = () => document.querySelectorAll("canvas[data-sig]").forEach((cv) => { cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.dataset.dirty = "1"; EDIT.data[cv.dataset.sig] = ""; });
+  document.querySelectorAll("[data-clr]").forEach((b) => (b.onclick = () => { const cv = document.querySelector(`canvas[data-sig="${b.dataset.clr}"]`); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.dataset.dirty = "1"; EDIT.data[b.dataset.clr] = ""; }));
 
   $("stateTag").innerHTML = EDIT.id === null
     ? `<span class="tag new">新假單</span>`
