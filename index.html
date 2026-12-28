@@ -3502,6 +3502,10 @@ button.mgr{border-color:#d2a35c;color:#7a5a1c}
 .ph div{position:relative}.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .ph button{position:absolute;top:4px;right:4px;padding:0 8px;background:#fff;border-color:var(--red);color:var(--red)}
 .ro input,.ro select,.ro textarea{background:#f4f1ea;color:#555}
+canvas.sig{width:100%;max-width:340px;height:120px;border:1.5px dashed #bbb;border-radius:12px;background:#fff;touch-action:none;display:block}
+.sigs{display:grid;grid-template-columns:1fr;gap:12px}
+.sigclr{margin-top:6px;border:1.5px solid #c96d5f;color:#a4493a;background:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
+#pv .sg img{max-width:100%;max-height:13mm;display:block}
 /* 列印版（像紙本表單） */
 #pv{display:none}
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
@@ -3575,6 +3579,24 @@ const RESP = ["了解，回家持續觀察", "家長將自行帶去就醫", "要
 const FOLLOW = ["隔天到園狀況良好", "傷口已癒合／消腫", "已回診", "仍需持續觀察"];
 const IMPROVE = ["加裝防撞條／護角", "移除或固定危險物品", "調整活動動線", "加強該區看護人力", "設備檢修或更換", "提醒同儕互動規範", "托育人員再教育"];
 let KIDS = [];
+const SIGS = [["sigWriter", "填表人簽名"], ["sigChief", "主任簽名"], ["sigParent", "家長簽名"]];
+function initSig(cv, existing, ro) {
+  const ctx = cv.getContext("2d");
+  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#2b3a4a";
+  if (existing) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height); img.src = existing; }
+  if (ro) { cv.style.pointerEvents = "none"; return; }
+  let drawing = false;
+  const at = (x, y) => { const r = cv.getBoundingClientRect(); return [(x - r.left) * cv.width / r.width, (y - r.top) * cv.height / r.height]; };
+  const start = (x, y) => { drawing = true; const [a, b] = at(x, y); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 0.1, b + 0.1); ctx.stroke(); cv.dataset.dirty = "1"; };
+  const move = (x, y) => { if (!drawing) return; const [a, b] = at(x, y); ctx.lineTo(a, b); ctx.stroke(); };
+  // iPhone 用 touch 事件（網頁框架內 pointer 事件會被捲動取消）；電腦用滑鼠
+  cv.addEventListener("touchstart", (e) => { e.preventDefault(); start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  cv.addEventListener("touchmove", (e) => { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  ["touchend", "touchcancel"].forEach((ev) => cv.addEventListener(ev, () => (drawing = false)));
+  cv.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
+  cv.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+  window.addEventListener("mouseup", () => (drawing = false));
+}
 // 由出生日期推算班別（嫩芽 0–11、花曦 12–20、晴空 21–36 個月）
 function kidMonths(b, on) { if (!b) return null; const x = new Date(b), y = on ? new Date(on) : new Date(); if (isNaN(x)) return null; let m = (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); if (y.getDate() < x.getDate()) m--; return m; }
 function kidClass(b, on) { const m = kidMonths(b, on); return m == null ? "" : m < 12 ? "嫩芽班" : m <= 20 ? "花曦班" : "晴空班"; }
@@ -3698,7 +3720,12 @@ function renderForm() {
     <div class="full fl">後續追蹤${chk("follows", FOLLOW)}</div>${inp("follow", "追蹤補充（選填）", "text", true)}
     <div class="full fl">改善措施${chk("improves", IMPROVE)}</div>${inp("improve", "改善補充（選填）", "text", true)}
     <div class="full fl">填表人${one("writer", STAFF)}</div>${inp("writeDate", "填表日期", "date")}
-  </div></div>`;
+  </div></div>
+  <div class="sec"><h2>九、簽名</h2><div class="sigs">
+    ${SIGS.map(([k, l]) => `<div><div class="fl">${l}</div><canvas class="sig" data-sig="${k}" width="480" height="170"></canvas>${ro ? "" : `<button type="button" class="sigclr" data-clr="${k}">🧽 清除${l}</button>`}</div>`).join("")}
+  </div>${ro ? "" : '<p class="sum">請直接在方框內簽名（手機可用手指）</p>'}</div>`;
+  document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro));
+  document.querySelectorAll("[data-clr]").forEach((b) => (b.onclick = () => { const cv = document.querySelector(`canvas[data-sig="${b.dataset.clr}"]`); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.dataset.dirty = "1"; }));
   $("btnSave").hidden = $("btnDone").hidden = ro;
   $("btnRev").hidden = !(IS_MGR && EDIT.id);
   $("btnRev").textContent = d.reviewed ? "取消審閱" : "✅ 主任已審閱";
@@ -3720,6 +3747,7 @@ function collect() {
   f.querySelectorAll("[data-k]").forEach((el) => (d[el.dataset.k] = el.value));
   ["kinds", "parts", "first", "notifyWay", "staffs", "witnesses", "looks", "after", "follows", "improves", "hosWiths"].forEach((k) => (d[k] = [...f.querySelectorAll(`[data-m="${k}"]:checked`)].map((x) => x.value)));
   ["conscious", "hospital", "report", "kid", "cls", "place", "size", "notifier", "resp", "cctv", "writer"].forEach((k) => { const x = f.querySelector(`[data-r="${k}"]:checked`); if (x) d[k] = x.value; });
+  f.querySelectorAll("canvas[data-sig]").forEach((cv) => { if (cv.dataset.dirty === "1") { const blank = !cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data.some((v, k) => k % 4 === 3 && v); d[cv.dataset.sig] = blank ? "" : cv.toDataURL("image/png"); } });
 }
 
 function shrink(file) {
@@ -3792,7 +3820,7 @@ function printHTML(d) {
   ${tr([th("後續追蹤"), td(L(d.follows, d.follow), 3)])}
   ${tr([th("改善措施"), td(L(d.improves, d.improve), 3)])}
   </table>
-  <table class="sg" style="margin-top:2mm"><tr>${th("填表人")}<td>${esc(d.writer)}<br><small>${roc(d.writeDate)}</small></td>${th("主任")}<td></td>${th("家長簽名")}<td></td></tr></table>
+  <table class="sg" style="margin-top:2mm"><tr>${th("填表人")}<td>${d.sigWriter ? `<img src="${d.sigWriter}">` : esc(d.writer)}<small>${roc(d.writeDate)}</small></td>${th("主任")}<td>${d.sigChief ? `<img src="${d.sigChief}">` : ""}</td>${th("家長簽名")}<td>${d.sigParent ? `<img src="${d.sigParent}">` : ""}</td></tr></table>
   <div class="ft">※ 本紀錄表依中心「緊急傷病事件處理流程」填寫，正本存中心、影本可提供家長。</div>`;
 }
 <\/script>
