@@ -41,6 +41,14 @@ button.mgr{border-color:#d2a35c;color:#7a5a1c}
 canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;border-radius:12px;background:#fff;touch-action:none;display:block}
 .sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ro input,.ro select,.ro textarea{background:#f4f1ea;color:#555}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:12px;color:var(--sub);text-align:center}
+.cal .d{min-height:54px;background:#faf8f3;border-radius:10px;padding:3px 4px;font-size:12px;overflow:hidden}
+.cal .d.we{background:#f1ede4;color:#aaa}.cal .d.td{outline:2px solid var(--g)}
+.cal .d b{display:block;font-size:12px;color:var(--sub)}
+.cal .d i{display:block;font-style:normal;background:#f8dcd5;color:#a4493a;border-radius:6px;padding:0 2px;margin-top:2px;font-size:11px;line-height:1.3;text-align:center;word-break:break-all}
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.calbar h2{margin:0;flex:1}
+.calbar button{padding:3px 10px}
 .note{font-size:13px;color:var(--sub);background:#fff8e6;border-radius:12px;padding:8px 12px;margin-bottom:12px}
 @media (max-width:560px){.grid{grid-template-columns:1fr}.sigs{grid-template-columns:1fr}}
 @media print{
@@ -57,6 +65,7 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
 <main>
 
   <section id="listView">
+    <div class="sec no-print" id="calBox"></div>
     <div class="bar no-print">
       <select id="selCls"></select>
       <select id="selTeacher"></select>
@@ -76,7 +85,7 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
     <div class="bar no-print">
       <button id="btnDraft">儲存草稿</button>
       <button class="primary" id="btnSubmit">送出</button>
-      <button class="mgr" id="btnReviewed" hidden>標示已閱</button>
+      <button class="mgr" id="btnReviewed" hidden>✅ 審閱通過（請假成功）</button>
       <button id="btnPrint">列印 / 存成 PDF</button>
     </div>
   </section>
@@ -116,6 +125,46 @@ const setPath = (o, p, v) => { const a = p.split("."); let c = o; a.slice(0, -1)
 const getPath = (o, p) => p.split(".").reduce((c, k) => (c == null ? undefined : c[k]), o);
 const currentClass = () => CLASSES.find((c) => c.name === $("selCls").value) || CLASSES[0];
 
+// ===== 請假行事曆：主任／主管審閱通過＝請假成功，全體老師都看得到；一天只能一位老師請假 =====
+const CAL_DOC = "dutyLeaveCal";   // 存在 kv（duty 開頭：所有成員可讀、只有管理者與主管可寫）
+let CAL = {}, CALM = today().slice(0, 7);
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function days(a, b) {
+  const out = []; if (!a) return out;
+  const p = (x) => { const t = x.split("-"); return new Date(+t[0], +t[1] - 1, +t[2]); };
+  const d = p(a), e = p(b && b >= a ? b : a);
+  while (d <= e) { out.push(ymd(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function byDay() {
+  const m = {};
+  Object.keys(CAL).forEach((id) => days(CAL[id].start, CAL[id].end).forEach((k) => (m[k] = m[k] || []).push({ id, ...CAL[id] })));
+  return m;
+}
+// 回傳這段日期中，已經有別人請假成功的日子
+function clash(start, end, selfId) {
+  const m = byDay(), out = [];
+  days(start, end).forEach((k) => (m[k] || []).forEach((x) => { if (x.id !== selfId) out.push(k.slice(5).replace("-", "/") + " " + x.name); }));
+  return out;
+}
+function renderCal() {
+  const box = $("calBox"); if (!box) return;
+  const [y, mo] = CALM.split("-").map(Number), first = new Date(y, mo - 1, 1), m = byDay(), td = today();
+  let h = `<div class="calbar"><button id="cp">‹</button><h2>📅 ${y - 1911} 年 ${mo} 月 請假行事曆</h2><button id="cn">›</button></div>`;
+  h += `<div class="sum">主任或主管審閱通過＝請假成功，會顯示在這裡。<b>一天只能一位老師請假</b>，請先看好日期再送出。</div><div class="cal">`;
+  h += "日一二三四五六".split("").map((w) => `<div class="h">${w}</div>`).join("");
+  for (let i = 0; i < first.getDay(); i++) h += "<div></div>";
+  const n = new Date(y, mo, 0).getDate();
+  for (let dd = 1; dd <= n; dd++) {
+    const dt = new Date(y, mo - 1, dd), k = ymd(dt), we = dt.getDay() % 6 === 0;
+    h += `<div class="d${we ? " we" : ""}${k === td ? " td" : ""}"><b>${dd}</b>${(m[k] || []).map((x) => `<i title="${esc(x.name)}・${esc(x.type)}">${esc(x.name)}</i>`).join("")}</div>`;
+  }
+  box.innerHTML = h + "</div>";
+  const mv = (s) => { const d = new Date(y, mo - 1 + s, 1); CALM = ymd(d).slice(0, 7); renderCal(); };
+  $("cp").onclick = () => mv(-1); $("cn").onclick = () => mv(1);
+}
+async function saveCal() { await SF.set("kv", CAL_DOC, { items: CAL, updatedAt: new Date().toISOString() }); }
+
 // ===== 啟動：登入與權限 =====
 SF.gate((u) => {
   ME = u;
@@ -131,7 +180,9 @@ SF.gate((u) => {
   $("btnReviewed").onclick = toggleReviewed;
   $("btnPrint").onclick = () => window.print();
   subscribe();
+  SF.watchDoc("kv", CAL_DOC, (d) => { CAL = (d && d.items) || {}; renderCal(); });
 });
+
 
 function fillTeachers() {
   const c = currentClass();
@@ -148,7 +199,7 @@ function subscribe() {
 
 function statusTag(it) {
   if (it.status !== "已送出") return `<span class="tag new">草稿</span>`;
-  return it.reviewed ? `<span class="tag rev">已閱</span>` : `<span class="tag sent">已送出・未閱</span>`;
+  return it.reviewed ? `<span class="tag rev">✅ 已審閱・請假成功</span>` : `<span class="tag sent">已送出・待審閱</span>`;
 }
 
 function renderList() {
@@ -157,7 +208,7 @@ function renderList() {
     .filter((it) => (!cls || it.cls === cls) && (!t || it.teacher === t))
     .sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
   const unread = rows.filter((it) => it.status === "已送出" && !it.reviewed).length;
-  $("sum").textContent = IS_MGR ? `共 ${rows.length} 筆，未閱 ${unread} 筆` : `共 ${rows.length} 筆`;
+  $("sum").textContent = IS_MGR ? `共 ${rows.length} 筆，待審閱 ${unread} 筆` : `共 ${rows.length} 筆`;
   $("list").innerHTML = rows.map((it) => `
     <button class="item" data-id="${esc(it.id)}">
       <b>${esc(it.name || "（未填姓名）")}・${esc(it.type || "")}</b> ${statusTag(it)}
@@ -283,7 +334,7 @@ function renderForm() {
   $("btnDraft").hidden = ro;
   $("btnSubmit").hidden = ro;
   $("btnReviewed").hidden = !(IS_MGR && EDIT.id);
-  $("btnReviewed").textContent = d.reviewed ? "取消已閱" : "標示已閱";
+  $("btnReviewed").textContent = d.reviewed ? "取消審閱（從行事曆移除）" : "✅ 審閱通過（請假成功）";
 }
 
 function initSig(cv, existing, ro) {
@@ -346,7 +397,12 @@ async function save(status) {
     updatedAt: now,
     createdAt: EDIT.data.createdAt || now
   };
-  if (status === "已送出") data.submittedAt = now;
+  if (status === "已送出") {
+    if (!data.start) { alert("請先填寫請假日期"); return; }
+    const c = clash(data.start, data.end, EDIT.id);
+    if (c.length) { alert("這段日期已經有老師請假成功，一天只能一位老師請假：\n" + c.join("\n") + "\n\n請改日期，或先跟主任討論。"); return; }
+    data.submittedAt = now;
+  }
   if (EDIT.id === null) {
     const ref = await SF.add("leaves", data);
     if (!ref) return;
@@ -363,7 +419,15 @@ async function toggleReviewed() {
   if (!EDIT.id) return;
   const fields = collect();
   const data = { ...EDIT.data, ...fields, reviewed: !EDIT.data.reviewed, updatedAt: new Date().toISOString() };
+  if (data.reviewed) {
+    if (!data.start) { alert("這張假單沒有填請假日期，無法列入行事曆"); return; }
+    const c = clash(data.start, data.end, EDIT.id);
+    if (c.length && !confirm("這段日期已經有人請假成功（一天只能一位）：\n" + c.join("\n") + "\n\n仍要審閱通過嗎？")) return;
+  }
   await SF.set("leaves", EDIT.id, data);
+  if (data.reviewed) CAL[EDIT.id] = { name: data.name || "（未填姓名）", type: data.type || "", start: data.start, end: data.end || data.start };
+  else delete CAL[EDIT.id];
+  await saveCal();
   EDIT.data = data;
   renderForm();
 }
