@@ -36,7 +36,9 @@ button.mgr{border-color:#d2a35c;color:#7a5a1c}
 .grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
 .grid label input,.grid label select,.grid label textarea{color:var(--ink);font-size:15px}
 .opts{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--ink)}
-.opts label{display:inline-flex;align-items:center;gap:4px}
+.opts label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:4px;font-size:15px;color:var(--ink);background:#faf8f3;border:1.5px solid var(--line);border-radius:99px;padding:3px 10px 3px 6px}
+.opts input{margin:0;width:18px;height:18px}
+.opts label:has(input:checked){background:#e2f0e6;border-color:var(--g)}
 .lbl{font-size:13px;color:var(--sub);margin-bottom:4px}
 canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;border-radius:12px;background:#fff;touch-action:none;display:block}
 .sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -100,13 +102,14 @@ const CLASSES = [
   { name: "花曦班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] },
   { name: "嫩芽班", teachers: ["朱雅歆", "林佑蓁", "林佩慈", "徐子矞"], kids: [{ id: "L01" }, { id: "K2" }, { id: "K3" }, { id: "K4" }] }
 ];
-const TYPES = ["事假", "病假", "特休", "其他"];
+const TYPES = ["事假", "病假", "特休", "公假", "喪假", "生理假", "家庭照顧假", "其他"];
+let KIDS = [];
 const KID_FIELDS = [
-  { k: "name", t: "text", l: "幼兒姓名" },
+  { k: "name", t: "kid", l: "幼兒姓名" },
   { k: "meal", t: "radio", l: "飲食食慾狀況", o: ["正常", "量多", "量少"] },
   { k: "sleep", t: "radio", l: "睡眠狀況", o: ["淺睡", "深睡"] },
-  { k: "allergy", t: "text", l: "過敏食物" },
-  { k: "sleepPref", t: "text", l: "睡眠特殊嗜好" },
+  { k: "allergy", t: "checks", l: "過敏食物", o: ["無", "蛋", "奶", "海鮮", "堅果", "小麥", "其他（寫在其它說明）"] },
+  { k: "sleepPref", t: "checks", l: "睡眠特殊嗜好", o: ["無", "安撫巾／玩偶", "奶嘴", "拍背", "抱睡", "聽音樂", "側睡"] },
   { k: "diaper", t: "checks", l: "尿布更換", o: ["包尿布", "穿著學習褲", "自行表達如廁需求", "訓練如廁"] },
   { k: "milkBreast", t: "text", l: "奶粉沖泡：母奶（cc）" },
   { k: "milkFormula", t: "text", l: "奶粉沖泡：配方奶（cc）" },
@@ -181,6 +184,7 @@ SF.gate((u) => {
   $("btnReviewed").onclick = toggleReviewed;
   $("btnPrint").onclick = () => window.print();
   subscribe();
+  SF.watchDoc("kv", "ccKids#0", (d) => { try { KIDS = (JSON.parse((d && d.d) || "[]") || []).map((k) => k.n).filter(Boolean); } catch (e) { KIDS = []; } if (EDIT && !$("editView").hidden) { const f = collect(); Object.assign(EDIT.data, f); renderForm(); } });
   SF.watchDoc("kv", CAL_DOC, (d) => { CAL = (d && d.items) || {}; renderCal(); });
 });
 
@@ -265,6 +269,11 @@ function inputHTML(path, f, val, ro) {
     const arr = Array.isArray(val) ? val : [];
     return `<div class="opts">${f.o.map((o) => `<label><input type="checkbox" data-p="${path}" data-v="${esc(o)}"${arr.includes(o) ? " checked" : ""}${dis}>${esc(o)}</label>`).join("")}</div>`;
   }
+  if (f.t === "kid") {
+    const names = [...new Set(KIDS.concat(val && !KIDS.includes(val) ? [val] : []))];
+    if (names.length) return inputHTML(path, { t: "radio", o: names }, val, ro);
+    return `<input type="text" data-p="${path}" value="${esc(val)}" placeholder="幼兒名冊還沒有資料，請直接輸入"${dis}>`;
+  }
   if (f.t === "area") return `<textarea data-p="${path}"${dis}>${esc(val)}</textarea>`;
   return `<input type="text" data-p="${path}" value="${esc(val)}"${dis}>`;
 }
@@ -277,13 +286,14 @@ function renderForm() {
       <h2>基本資料</h2>
       <div class="grid">
         <label>交接日期<input type="date" data-p="date" value="${esc(d.date)}"${ro ? " disabled" : ""}></label>
-        <label>請假人姓名<input type="text" data-p="name" value="${esc(d.name)}"${ro ? " disabled" : ""}></label>
-        <label>班級<select data-p="cls"${ro ? " disabled" : ""}>${CLASSES.map((x) => `<option${x.name === d.cls ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
-        <label>假別<select data-p="type"${ro ? " disabled" : ""}>${TYPES.map((x) => `<option${x === d.type ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+        <div class="full"><div class="lbl">請假人</div>${inputHTML("name", { t: "radio", o: c.teachers }, d.name, ro)}</div>
+        <div class="full"><div class="lbl">班級</div>${inputHTML("cls", { t: "radio", o: CLASSES.map((x) => x.name) }, d.cls, ro)}</div>
+        <div class="full"><div class="lbl">假別</div>${inputHTML("type", { t: "radio", o: TYPES }, d.type, ro)}</div>
         <label>請假日期（起）<input type="date" data-p="start" value="${esc(d.start)}"${ro ? " disabled" : ""}></label>
         <label>請假日期（迄）<input type="date" data-p="end" value="${esc(d.end)}"${ro ? " disabled" : ""}></label>
         <label class="full">打掃區域<input type="text" data-p="area" value="${esc(d.area)}"${ro ? " disabled" : ""}></label>
-        <label>代理人<input type="text" data-p="agent" value="${esc(d.agent)}"${ro ? " disabled" : ""}></label>
+        <div class="full"><div class="lbl">代理人</div>${inputHTML("agent", { t: "radio", o: c.teachers.filter((t) => t !== d.name) }, d.agent, ro)}</div>
+        <label>代理人（非本中心人員才填）<input type="text" data-p="agentOther" value="${esc(d.agentOther)}"${ro ? " disabled" : ""}></label>
         <label>代理人身分證字號或證號<input type="text" data-p="agentId" value="${esc(d.agentId)}"${ro ? " disabled" : ""}></label>
         <div class="full"><div class="lbl">代理人資格</div>
           <div class="opts">
@@ -323,6 +333,7 @@ function renderForm() {
     </div>`;
 
   $("form").innerHTML = basic + kids + tail;
+  $("form").querySelectorAll('[data-p="name"],[data-p="cls"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").classList.toggle("ro", ro);
 
   document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro));
