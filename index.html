@@ -4142,7 +4142,12 @@ function startApp() {
 
 // ===== 單一檔案：共用登入 + 頁面切換（網址 #/頁面名稱?參數）=====
 let USER = null;
-window.__SF = { ...SF, gate: (cb) => cb(USER) };   // 已在外層登入，子頁直接放行
+// 子頁（iframe）建立的物件屬於另一個視窗，Firestore 不接受；先在外層複製一份再存
+const plain = (d) => JSON.parse(JSON.stringify(d));
+window.__SF = { ...SF, gate: (cb) => cb(USER),   // 已在外層登入，子頁直接放行
+  add: (name, data) => SF.add(name, plain(data)),
+  addStrict: (name, data) => SF.addStrict(name, plain(data)),
+  set: (name, id, data) => SF.set(name, id, plain(data)) };
 window.__startApp = (w) => {
   w.KV = kvFor(w);
   KVW.add(w);
