@@ -405,14 +405,28 @@ function renderForm() {
 
   // 依班別自動帶入該班幼兒（由出生日期推算班別）
   const clsKids = d.cls === "廚房" || d.cls === "行政" ? [] : KIDS.filter((k) => { const cc = kidClass(k.b, d.start); return !cc || cc === d.cls; }).map((k) => k.n);
-  const slots = c.kids.slice();
-  for (let i = slots.length; i < clsKids.length; i++) slots.push({ id: "K" + (i + 1) });
-  if (!ro) { d.kids = d.kids || {}; slots.forEach((kid, ki) => { const kd = d.kids[kid.id] = d.kids[kid.id] || {}; if (!kd.name && clsKids[ki]) kd.name = clsKids[ki]; }); }
+  // 勾選需要交接的幼兒（預設全部），只為勾選的幼兒產生交接段落
+  let slots, selBox = "";
+  if (clsKids.length && !ro) {
+    const all = [...new Set(clsKids.concat(Object.values(d.kids || {}).map((k) => k.name).filter(Boolean)))];
+    const sel = Array.isArray(d.kidSel) ? d.kidSel.filter((n) => all.includes(n)) : all.slice();
+    selBox = `<div class="sec kid"><h2>需要交接的幼兒</h2><div class="lbl">請勾選這次需要交代的幼兒，下方只會出現勾選的幼兒</div>${inputHTML("kidSel", { t: "checks", o: all }, sel, false)}</div>`;
+    d.kids = d.kids || {};
+    const used = new Set(), ids = [];
+    sel.forEach((n) => { const id = Object.keys(d.kids).find((k) => d.kids[k].name === n && !used.has(k)); if (id) used.add(id); ids.push(id); });
+    let ni = 1;
+    slots = sel.map((n, i) => { let id = ids[i]; if (!id) { while (used.has("K" + ni) || d.kids["K" + ni]) ni++; id = "K" + ni; used.add(id); d.kids[id] = { name: n }; } return { id, fixed: n }; });
+  } else if (ro) {
+    slots = Object.keys(d.kids || {}).filter((k) => d.kids[k].name || Object.keys(d.kids[k]).length > 1).map((id) => ({ id }));
+  } else {
+    slots = c.kids.slice();
+  }
   const kids = slots.map((kid, ki) => {
     const kd = (d.kids && d.kids[kid.id]) || {};
     return `<div class="sec kid"><h2>幼兒 ${ki + 1} 交接事項${kd.name ? "：" + esc(kd.name) : ""}</h2><div class="grid">
       ${KID_FIELDS.map((f) => {
         const p = `kids.${kid.id}.${f.k}`;
+        if (kid.fixed && f.k === "name") return `<input type="hidden" data-p="${p}" value="${esc(kid.fixed)}">`;
         const cls = f.t === "area" || f.t === "checks" || f.t === "radio" ? "full" : "";
         return `<div class="${cls}"><div class="lbl">${esc(f.l)}</div>${inputHTML(p, f, kd[f.k], ro)}</div>`;
       }).join("")}
@@ -433,20 +447,22 @@ function renderForm() {
         <div><div class="lbl">代理人簽名</div><canvas class="sig" data-sig="sigAgent" width="480" height="200"></canvas></div>
         <div><div class="lbl">主任簽名</div><canvas class="sig" data-sig="sigChief" width="480" height="200"></canvas></div>
       </div>
-      ${ro ? "" : `<p class="lbl" style="margin-top:8px">請直接在方框內簽名（手機可用手指）</p>`}
+      ${ro ? "" : `<p class="lbl" style="margin-top:8px">請直接在方框內簽名（手機可用手指）　<button type="button" id="sigClear">清除重簽</button></p>`}
     </div>`;
 
   const DF = DEPT_FIELDS[d.cls], dv = d.dept || {};
   const dept = DF ? `<div class="sec kid"><h2>${d.cls}交接事項</h2>
     ${d.cls === "廚房" ? `<div class="lbl">請假期間菜單（自動帶入餐點表）</div>${menuHTML(d.start, d.end)}` : ""}
     <div class="grid">${DF.map((f) => `<div class="full"><div class="lbl">${esc(f.l)}</div>${inputHTML("dept." + f.k, f, dv[f.k], ro)}</div>`).join("")}</div></div>` : "";
-  $("form").innerHTML = basic + kids + dept + tail;
+  $("form").innerHTML = basic + selBox + kids + dept + tail;
+  $("form").querySelectorAll('[data-p="kidSel"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").querySelectorAll('[data-p="start"],[data-p="end"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").querySelectorAll('[data-p="name"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
-  $("form").querySelectorAll('[data-p="cls"]').forEach((r) => (r.onchange = () => { const f = collect(); Object.assign(EDIT.data, f); Object.values(EDIT.data.kids || {}).forEach((k) => (k.name = "")); renderForm(); }));
+  $("form").querySelectorAll('[data-p="cls"]').forEach((r) => (r.onchange = () => { const f = collect(); Object.assign(EDIT.data, f); EDIT.data.kids = {}; delete EDIT.data.kidSel; renderForm(); }));
   $("form").classList.toggle("ro", ro);
 
   document.querySelectorAll("canvas[data-sig]").forEach((cv) => initSig(cv, d[cv.dataset.sig], ro));
+  if ($("sigClear")) $("sigClear").onclick = () => document.querySelectorAll("canvas[data-sig]").forEach((cv) => { cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv.dataset.dirty = "1"; EDIT.data[cv.dataset.sig] = ""; });
 
   $("stateTag").innerHTML = EDIT.id === null
     ? `<span class="tag new">新假單</span>`
@@ -474,15 +490,21 @@ function initSig(cv, existing, ro) {
     return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
   };
   cv.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") return;
     drawing = true; cv.setPointerCapture(e.pointerId);
     const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y);
     cv.dataset.dirty = "1";
   });
   cv.addEventListener("pointermove", (e) => {
-    if (!drawing) return;
+    if (e.pointerType === "touch" || !drawing) return;
     const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke();
   });
-  ["pointerup", "pointercancel"].forEach((ev) => cv.addEventListener(ev, () => { drawing = false; }));
+  ["pointerup", "pointercancel"].forEach((ev) => cv.addEventListener(ev, (e) => { if (e.pointerType !== "touch") drawing = false; }));
+  // iPhone：在網頁框架內 pointer 事件常被捲動取消，改用 touch 事件並阻止捲動
+  const tpos = (e) => { const t = e.touches[0] || e.changedTouches[0], r = cv.getBoundingClientRect(); return [(t.clientX - r.left) * cv.width / r.width, (t.clientY - r.top) * cv.height / r.height]; };
+  cv.addEventListener("touchstart", (e) => { e.preventDefault(); drawing = true; const [x, y] = tpos(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke(); cv.dataset.dirty = "1"; }, { passive: false });
+  cv.addEventListener("touchmove", (e) => { e.preventDefault(); if (!drawing) return; const [x, y] = tpos(e); ctx.lineTo(x, y); ctx.stroke(); }, { passive: false });
+  ["touchend", "touchcancel"].forEach((ev) => cv.addEventListener(ev, () => { drawing = false; }));
 }
 
 // 收集表單內容（只有可編輯時才會用到）
