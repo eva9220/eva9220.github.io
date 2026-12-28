@@ -2954,6 +2954,13 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
       <select id="selCls"></select>
       <select id="selTeacher"></select>
       <button class="primary" id="btnNew">＋ 新增假單</button>
+      <button id="btnImport" hidden>📥 匯入舊假單</button>
+    </div>
+    <div class="sec no-print" id="impBox" hidden>
+      <h2>📥 匯入舊假單</h2>
+      <p class="lbl">把 Claude 給的文字整段貼進來，一行一張假單，按「匯入」後會直接建立並審閱通過、顯示在行事曆。<br>格式：請假人｜班級｜假別｜開始日期｜結束日期｜請假時間｜交接幼兒（可空白）</p>
+      <textarea id="impTxt" rows="6" style="width:100%" placeholder="王小美｜花曦班｜事假｜2027-01-05｜2027-01-05｜上午｜"></textarea>
+      <div class="bar"><button class="primary" id="impGo">匯入</button><button id="impNo">取消</button></div>
     </div>
     <div class="sum" id="sum"></div>
     <div id="list"></div>
@@ -3107,6 +3114,32 @@ function renderCal() {
   const mv = (s) => { const d = new Date(y, mo - 1 + s, 1); CALM = ymd(d).slice(0, 7); renderCal(); };
   $("cp").onclick = () => mv(-1); $("cn").onclick = () => mv(1);
 }
+// 匯入舊假單（只有主任／主管可用；資料由使用者貼上，不寫在程式碼裡）
+async function importOld() {
+  const rows = $("impTxt").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => l.split(/[｜|]/).map((x) => x.trim()));
+  const bad = rows.filter((r) => r.length < 5 || !/^\d{4}-\d\d-\d\d$/.test(r[3]) || !/^\d{4}-\d\d-\d\d$/.test(r[4]));
+  if (!rows.length) { alert("請先貼上假單文字"); return; }
+  if (bad.length) { alert("有 " + bad.length + " 行格式不對：\n" + bad.map((r) => r.join("｜")).join("\n")); return; }
+  const dup = rows.filter((r) => Object.values(CAL).some((c) => c.name === r[0] && c.start === r[3]));
+  if (!confirm("要匯入 " + rows.length + " 張假單嗎？" + (dup.length ? "\n（其中 " + dup.length + " 張行事曆已經有了，會略過）" : ""))) return;
+  $("impGo").disabled = true;
+  let n = 0;
+  try {
+    for (const r of rows) {
+      if (Object.values(CAL).some((c) => c.name === r[0] && c.start === r[3])) continue;
+      const kids = {}; (r[6] || "").split(/[、,，]/).map((x) => x.trim()).filter(Boolean).forEach((k, i) => (kids[i === 0 ? "L01" : "K" + (i + 1)] = { name: k }));
+      const data = { cls: r[1] || CLASSES[0].name, teacher: r[0], name: r[0], type: r[2] || "事假", start: r[3], end: r[4],
+        owner: ME.email, status: "已送出", reviewed: true, reviewedBy: ME.email, date: today(), area: "", agent: "", agentQual: [], agentId: "",
+        afterNote: "", generalNote: r[5] ? "請假時間：" + r[5] : "", kids, sigAgent: "", sigChief: "", imported: true, updatedAt: new Date().toISOString() };
+      const ref = await SF.add("leaves", data);
+      if (ref && ref.id) { CAL[ref.id] = { name: data.name, type: data.type, start: data.start, end: data.end }; n++; }
+    }
+    await saveCal();
+    $("impTxt").value = ""; $("impBox").hidden = true;
+    alert("已匯入 " + n + " 張假單，行事曆已更新");
+  } catch (e) { console.error(e); alert("匯入失敗，請確認網路後再試"); }
+  $("impGo").disabled = false;
+}
 async function saveCal() { await SF.set("kv", CAL_DOC, { items: CAL, updatedAt: new Date().toISOString() }); }
 
 // ===== 啟動：登入與權限 =====
@@ -3118,6 +3151,10 @@ SF.gate((u) => {
   $("selCls").onchange = () => { fillTeachers(); renderList(); };
   $("selTeacher").onchange = renderList;
   $("btnNew").onclick = () => openEdit(null);
+  $("btnImport").hidden = !IS_MGR;
+  $("btnImport").onclick = () => { $("impBox").hidden = false; $("impTxt").focus(); };
+  $("impNo").onclick = () => { $("impBox").hidden = true; };
+  $("impGo").onclick = importOld;
   $("btnBack").onclick = backToList;
   $("btnDraft").onclick = () => save("草稿");
   $("btnSubmit").onclick = () => { if (confirm("送出後將無法再修改，確定送出？")) save("已送出"); };
