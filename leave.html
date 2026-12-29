@@ -95,7 +95,7 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
     </div>
     <div class="sec no-print" id="impBox" hidden>
       <h2>📥 匯入舊假單</h2>
-      <p class="lbl">把 Claude 給的文字整段貼進來，一行一張假單，按「匯入」後會直接建立並審閱通過、顯示在行事曆。<br>格式：請假人｜班級｜假別｜開始日期｜結束日期｜請假時間｜交接幼兒（可空白）</p>
+      <p class="lbl">把 Claude 給的文字整段貼進來，一行一張假單，按「匯入」後會直接建立並審閱通過、顯示在行事曆。<br>格式：請假人｜班級｜假別｜開始日期｜結束日期｜請假時間｜交接幼兒（可空白）｜代理人（可空白）</p>
       <textarea id="impTxt" rows="6" style="width:100%" placeholder="王小美｜花曦班｜事假｜2027-01-05｜2027-01-05｜上午｜"></textarea>
       <div class="bar"><button class="primary" id="impGo">匯入</button><button id="impNo">取消</button></div>
     </div>
@@ -273,7 +273,7 @@ async function importOld() {
       if (Object.values(CAL).some((c) => c.name === r[0] && c.start === r[3])) continue;
       const kids = {}; (r[6] || "").split(/[、,，]/).map((x) => x.trim()).filter(Boolean).forEach((k, i) => (kids[i === 0 ? "L01" : "K" + (i + 1)] = { name: k }));
       const data = { cls: r[1] || CLASSES[0].name, teacher: r[0], name: r[0], type: r[2] || "事假", start: r[3], end: r[4],
-        owner: ME.email, status: "已送出", reviewed: true, reviewedBy: ME.email, date: today(), area: "", agent: "", agentQual: [], agentId: "",
+        owner: ME.email, status: "已送出", reviewed: true, reviewedBy: ME.email, date: today(), area: "", agent: r[7] || "", agentQual: [], agentId: "",
         afterNote: "", generalNote: "", tFrom: ((r[5] || "").match(/(\d{1,2}:\d\d)/g) || [])[0] || "", tTo: ((r[5] || "").match(/(\d{1,2}:\d\d)/g) || [])[1] || "", tNote: (r[5] || "").replace(/\d{1,2}:\d\d\s*[-–～~]?\s*(\d{1,2}:\d\d)?/, "").trim(), kids, sigAgent: "", sigChief: "", imported: true, updatedAt: new Date().toISOString() };
       const ref = await SF.add("leaves", data);
       if (ref && ref.id) { CAL[ref.id] = { name: data.name, type: data.type, start: data.start, end: data.end, tm: tmOf(data) }; n++; }
