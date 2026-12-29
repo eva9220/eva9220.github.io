@@ -76,6 +76,8 @@ canvas.sig{width:100%;max-width:340px;height:140px;border:1.5px dashed #bbb;bord
 .mt{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:14px}.mt th,.mt td{border:1px solid var(--line,#e3e0d6);padding:4px 6px;vertical-align:top;text-align:left}.mt th{background:#f6efe0;white-space:nowrap}
 .sec.kid .full input[type=text]{width:100%}
 .sigclr{margin-top:6px;border:1.5px solid #c96d5f;color:#a4493a;background:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
+.tq{display:flex;gap:6px;flex-wrap:wrap}.tq button{font-size:14px;padding:5px 11px}
+.cal i small{font-size:10px;opacity:.8}
 </style>
 </head>
 <body>
@@ -221,6 +223,11 @@ function days(a, b) {
   while (d <= e) { out.push(ymd(d)); d.setDate(d.getDate() + 1); }
   return out;
 }
+// 請假時間：舊資料寫在 generalNote「請假時間：…」
+function tmOf(d) {
+  if (d.tFrom || d.tTo) return (d.tFrom || "") + "–" + (d.tTo || "");
+  const m = String(d.generalNote || "").match(/請假時間：([^\n]+)/); return m ? m[1].trim() : "";
+}
 function byDay() {
   const m = {};
   Object.keys(CAL).forEach((id) => days(CAL[id].start, CAL[id].end).forEach((k) => (m[k] = m[k] || []).push({ id, ...CAL[id] })));
@@ -242,7 +249,7 @@ function renderCal() {
   const n = new Date(y, mo, 0).getDate();
   for (let dd = 1; dd <= n; dd++) {
     const dt = new Date(y, mo - 1, dd), k = ymd(dt), we = dt.getDay() % 6 === 0;
-    h += `<div class="d${we ? " we" : ""}${k === td ? " td" : ""}"><b>${dd}</b>${(m[k] || []).map((x) => `<i title="${esc(x.name)}・${esc(x.type)}">${esc(x.name)}</i>`).join("")}</div>`;
+    h += `<div class="d${we ? " we" : ""}${k === td ? " td" : ""}"><b>${dd}</b>${(m[k] || []).map((x) => `<i title="${esc(x.name)}・${esc(x.type)}${x.tm ? "・" + esc(x.tm) : ""}">${esc(x.name)}${x.tm && x.tm !== "08:00–17:00" ? "<br><small>" + esc(x.tm) + "</small>" : ""}</i>`).join("")}</div>`;
   }
   box.innerHTML = h + "</div>";
   const mv = (s) => { const d = new Date(y, mo - 1 + s, 1); CALM = ymd(d).slice(0, 7); renderCal(); };
@@ -264,9 +271,9 @@ async function importOld() {
       const kids = {}; (r[6] || "").split(/[、,，]/).map((x) => x.trim()).filter(Boolean).forEach((k, i) => (kids[i === 0 ? "L01" : "K" + (i + 1)] = { name: k }));
       const data = { cls: r[1] || CLASSES[0].name, teacher: r[0], name: r[0], type: r[2] || "事假", start: r[3], end: r[4],
         owner: ME.email, status: "已送出", reviewed: true, reviewedBy: ME.email, date: today(), area: "", agent: "", agentQual: [], agentId: "",
-        afterNote: "", generalNote: r[5] ? "請假時間：" + r[5] : "", kids, sigAgent: "", sigChief: "", imported: true, updatedAt: new Date().toISOString() };
+        afterNote: "", generalNote: "", tFrom: ((r[5] || "").match(/(\d{1,2}:\d\d)/g) || [])[0] || "", tTo: ((r[5] || "").match(/(\d{1,2}:\d\d)/g) || [])[1] || "", tNote: (r[5] || "").replace(/\d{1,2}:\d\d\s*[-–～~]?\s*(\d{1,2}:\d\d)?/, "").trim(), kids, sigAgent: "", sigChief: "", imported: true, updatedAt: new Date().toISOString() };
       const ref = await SF.add("leaves", data);
-      if (ref && ref.id) { CAL[ref.id] = { name: data.name, type: data.type, start: data.start, end: data.end }; n++; }
+      if (ref && ref.id) { CAL[ref.id] = { name: data.name, type: data.type, start: data.start, end: data.end, tm: tmOf(data) }; n++; }
     }
     await saveCal();
     $("impTxt").value = ""; $("impBox").hidden = true;
@@ -290,7 +297,7 @@ function printHTML(d) {
   const agent = [d.agent, d.agentOther].filter(Boolean).join("、");
   let h = `<h1>臺南市私立初晴之森托嬰中心</h1><h2>請假代理交接單</h2><table><colgroup><col style="width:18mm"><col><col style="width:18mm"><col><col style="width:18mm"><col></colgroup>
   <tr><th>請假人</th><td>${e(d.name)}</td><th>班級</th><td>${e(d.cls)}</td><th>假別</th><td>${e(d.type)}</td></tr>
-  <tr><th>請假日期</th><td colspan="3">${roc(d.start)}${d.end && d.end !== d.start ? " ～ " + roc(d.end) : ""}</td><th>交接日期</th><td>${roc(d.date)}</td></tr>
+  <tr><th>請假日期</th><td colspan="3">${roc(d.start)}${d.end && d.end !== d.start ? " ～ " + roc(d.end) : ""}${tmOf(d) ? "　" + e(tmOf(d)) : ""}${d.tNote ? "（" + e(d.tNote) + "）" : ""}</td><th>交接日期</th><td>${roc(d.date)}</td></tr>
   <tr><th>代理人</th><td>${e(agent)}</td><th>資格</th><td>${e(d.agentQual)}</td><th>打掃區域</th><td>${e(d.area)}</td></tr></table>`;
   const ks = Object.keys(d.kids || {}).map((k) => d.kids[k]).filter((k) => k && k.name);
   for (let i = 0; i < ks.length; i += 4) {
@@ -364,7 +371,7 @@ function renderList() {
   $("list").innerHTML = rows.map((it) => `
     <button class="item" data-id="${esc(it.id)}">
       <b>${esc(it.name || "（未填姓名）")}・${esc(it.type || "")}</b> ${statusTag(it)}
-      <small>${esc(it.teacher || "")}｜${esc(it.start || "")} ～ ${esc(it.end || "")}｜建立 ${esc((it.createdAt || "").slice(0, 10))}</small>
+      <small>${esc(it.teacher || "")}｜${esc(it.start || "")}${it.end && it.end !== it.start ? " ～ " + esc(it.end) : ""}${tmOf(it) ? " " + esc(tmOf(it)) : ""}｜建立 ${esc((it.createdAt || "").slice(0, 10))}</small>
     </button>`).join("") || `<p style="color:#8a7d68;text-align:center">還沒有假單，按「＋ 新增假單」開始。</p>`;
   document.querySelectorAll("#list .item").forEach((b) => { b.onclick = () => openEdit(b.dataset.id); });
 }
@@ -374,7 +381,7 @@ function blank() {
   return {
     cls: $("selCls").value || CLASSES[0].name, teacher: $("selTeacher").value || currentClass().teachers[0],
     owner: ME.email, status: "草稿", reviewed: false,
-    date: today(), name: "", start: "", end: "", area: "", type: "事假",
+    date: today(), name: "", start: "", end: "", tFrom: "08:00", tTo: "17:00", area: "", type: "事假",
     agent: "", agentQual: [], agentId: "", afterNote: "", generalNote: "",
     kids: {}, sigAgent: "", sigChief: ""
   };
@@ -440,6 +447,10 @@ function renderForm() {
         <div class="full"><div class="lbl">假別</div>${inputHTML("type", { t: "radio", o: TYPES }, d.type, ro)}</div>
         <label>請假日期（起）<input type="date" data-p="start" value="${esc(d.start)}"${ro ? " disabled" : ""}></label>
         <label>請假日期（迄）<input type="date" data-p="end" value="${esc(d.end)}"${ro ? " disabled" : ""}></label>
+        <div class="full"><div class="lbl">請假時間</div>
+          <div class="tq">${[["全天", "08:00", "17:00"], ["上午", "08:00", "12:00"], ["下午", "13:00", "17:00"]].map((q) => `<button type="button" class="b" data-tq="${q[1]}|${q[2]}"${ro ? " disabled" : ""}>${q[0]} ${q[1]}–${q[2]}</button>`).join("")}</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="time" data-p="tFrom" value="${esc(d.tFrom || "")}"${ro ? " disabled" : ""}> 到 <input type="time" data-p="tTo" value="${esc(d.tTo || "")}"${ro ? " disabled" : ""}></div>
+          ${!d.tFrom && !d.tTo && tmOf(d) ? `<small style="color:#8a7d68">原紀錄：${esc(tmOf(d))}</small>` : ""}</div>
         <label class="full">打掃區域<input type="text" data-p="area" value="${esc(d.area)}"${ro ? " disabled" : ""}></label>
         <div class="full"><div class="lbl">代理人</div>${inputHTML("agent", { t: "radio", o: c.teachers.filter((t) => t !== d.name) }, d.agent, ro)}</div>
         <label>代理人（非本中心人員才填）<input type="text" data-p="agentOther" value="${esc(d.agentOther)}"${ro ? " disabled" : ""}></label>
@@ -506,6 +517,7 @@ function renderForm() {
     <div class="grid">${DF.map((f) => `<div class="full"><div class="lbl">${esc(f.l)}</div>${inputHTML("dept." + f.k, f, dv[f.k], ro)}</div>`).join("")}</div></div>` : "";
   $("form").innerHTML = basic + selBox + kids + dept + tail;
   $("form").querySelectorAll('[data-p="kidSel"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
+  $("form").querySelectorAll("[data-tq]").forEach((b) => (b.onclick = () => { const [a, z] = b.dataset.tq.split("|"); $("form").querySelector('[data-p="tFrom"]').value = a; $("form").querySelector('[data-p="tTo"]').value = z; }));
   $("form").querySelectorAll('[data-p="start"],[data-p="end"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").querySelectorAll('[data-p="name"]').forEach((r) => (r.onchange = () => { Object.assign(EDIT.data, collect()); renderForm(); }));
   $("form").querySelectorAll('[data-p="cls"]').forEach((r) => (r.onchange = () => { const f = collect(); Object.assign(EDIT.data, f); EDIT.data.kids = {}; delete EDIT.data.kidSel; renderForm(); }));
@@ -629,7 +641,7 @@ async function toggleReviewed() {
     if (c.length && !confirm("這段日期已經有人請假成功（一天只能一位）：\n" + c.join("\n") + "\n\n仍要審閱通過嗎？")) return;
   }
   await SF.set("leaves", EDIT.id, data);
-  if (data.reviewed) CAL[EDIT.id] = { name: data.name || "（未填姓名）", type: data.type || "", start: data.start, end: data.end || data.start };
+  if (data.reviewed) CAL[EDIT.id] = { name: data.name || "（未填姓名）", type: data.type || "", start: data.start, end: data.end || data.start, tm: tmOf(data) };
   else delete CAL[EDIT.id];
   await saveCal();
   EDIT.data = data;
