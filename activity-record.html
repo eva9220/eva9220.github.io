@@ -46,7 +46,7 @@ button.b{border:1px solid #bbb;background:#fff;border-radius:999px;padding:6px 1
 #prt table{width:100%;border-collapse:collapse;table-layout:fixed}
 #prt td{border:2px solid #000;padding:1mm 2mm;font-size:13pt;white-space:nowrap;line-height:1.35;vertical-align:middle;overflow:hidden}
 #prt .hd td{background:#e6f1ea;font-weight:800;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#prt .c{text-align:center}#prt .s{font-size:11pt;font-weight:400}#prt .c b{font-size:14pt}
+#prt .c{text-align:center}#prt .s{font-size:9pt;font-weight:400;line-height:1.2}#prt .c b{font-size:13pt;line-height:1.2}#prt td.c{padding:1mm .5mm;white-space:normal}
 #prt .tt{vertical-align:top;padding:1.2mm 1.8mm;white-space:normal}
 #prt .tx{white-space:pre-wrap;word-break:break-all;line-height:1.22;overflow:hidden}
 #prt .tx.hol{display:flex;align-items:center;justify-content:center;text-align:center;font-size:18pt;font-weight:bold;line-height:1.6;color:#000}
@@ -152,14 +152,14 @@ function syncPt(){document.querySelectorAll("textarea").forEach(function(t){if(t
 // 列印用表格：用真正的 table 排版，各瀏覽器（含 iPad／iPhone Safari）格線一致；每格固定高度，字多自動縮小，整份一張 A4
 function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  var v=function(k){var e=document.querySelector('[data-k="'+k+'"]');return e?e.value:""},E=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})},fd=function(d){return d?d.replace(/-/g,"/"):""};
- var h='<table><colgroup><col style="width:13%"><col style="width:53%"><col style="width:17%"><col style="width:17%"></colgroup>'
+ var h='<table><colgroup><col style="width:8%"><col style="width:58%"><col style="width:17%"><col style="width:17%"></colgroup>'
  +'<tr class="f"><td colspan="2"><b>幼兒</b>　'+E(v("kid"))+'</td><td colspan="2"><b>年齡層</b>　'+E(v("age"))+'</td></tr>'
  +'<tr class="f"><td colspan="2"><b>班級</b>　'+E(v("cls"))+'</td><td colspan="2"'+(v("d2")&&v("d2").slice(0,4)!==v("d1").slice(0,4)?' style="font-size:11pt"':'')+'><b>活動日期</b>　'+fd(v("d1"))+(v("d2")?'～'+(v("d2").slice(0,4)===v("d1").slice(0,4)?fd(v("d2")).slice(5):fd(v("d2")).replace(/\/0/g,"/")):'')+'</td></tr>'
  +'<tr class="f"><td colspan="4"><b>引導者</b>　'+E(v("tch"))+'</td></tr>'
- +'<tr class="hd"><td>發展領域</td><td>適性發展活動</td><td colspan="2">活動照片</td></tr>';
- for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt">'+(function(t){var g=t.replace(/【[^】]*】|指標：|教學資源：|\s/g,"");if(t.trim()&&!g){var m=t.match(/【([^】]*)】/);return '<div class="tx hol" data-hol="1">'+E((m?m[1]+"\n":"")+"放假一天")+'</div>'}return '<div class="tx" data-w="97" data-h="33.5" data-f="16">'+E(t)+'</div>'})(v("t"+i))+'</td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
- h+='<tr class="rf"><td class="c"><b>活動省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="19" data-f="16">'+E(v("ref"))+'</div></td></tr>'
- +'<tr class="fb"><td class="c"><b>家長反饋</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="11" data-f="16">'+E(v("fb"))+'</div><div class="sgn">家長簽名：</div></td></tr></table>';
+ +'<tr class="hd"><td style="font-size:10pt;padding:1mm 0">發展領域</td><td>適性發展活動</td><td colspan="2">活動照片</td></tr>';
+ for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i].slice(0,2)+'<br>'+DM[i].slice(2)+'</b><br><span class="s">'+E(dd?dd.textContent:"").replace("（","<br>（")+'</span></td><td class="tt">'+(function(t){var g=t.replace(/【[^】]*】|指標：|教學資源：|放假一天|\s/g,"");if(t.trim()&&!g){var m=t.match(/【([^】]*)】/);return '<div class="tx hol" data-hol="1">'+E((m?m[1]+"\n":"")+"放假一天")+'</div>'}var k=t.split("\n").filter(function(l){return /^\s*(【|指標)/.test(l)}).join("\n");return '<div class="tx" data-w="112" data-h="33.5" data-f="18">'+E(k||t)+'</div>'})(v("t"+i))+'</td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
+ h+='<tr class="rf"><td class="c"><b>活動<br>省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="19" data-f="16">'+E(v("ref"))+'</div></td></tr>'
+ +'<tr class="fb"><td class="c"><b>家長<br>反饋</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="11" data-f="16">'+E(v("fb"))+'</div><div class="sgn">家長簽名：</div></td></tr></table>';
  P.innerHTML=h;
  P.querySelectorAll(".pp").forEach(function(td){var o=document.querySelector('.ph[data-k="'+td.dataset.p+'"] img');if(o){var im=new Image();im.src=o.src;im.style.objectPosition=o.style.objectPosition||"50% 50%";td.firstChild.appendChild(im)}});
  var m=document.getElementById("fitm");if(!m){m=document.createElement("div");m.id="fitm";m.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;word-break:break-all;line-height:1.22;padding:0";document.body.appendChild(m)}
