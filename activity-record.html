@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>適性發展活動｜初晴之森托嬰中心</title>
 <style>
+@font-face{font-family:"HuninnWeb";src:url(fonts/jf-openhuninn-2.1.woff2) format("woff2")}
+
 :root{--ink:#222;--line:#222;--teal:#e6f1ea;--green:#86ab98;--bg:#fbf6ef}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -39,7 +41,9 @@ button.b{border:1px solid #bbb;background:#fff;border-radius:999px;padding:6px 1
 .bar .p{background:var(--green);border-color:var(--green);color:#fff}
 @media screen{.g label{white-space:nowrap}.g{margin-bottom:0;border-bottom:0}.dom{margin:0;border-bottom:0}.box{margin:0;border-bottom:0}#fbbox{border-bottom:2px solid var(--line)}}
 .pt,.th,#prt{display:none}
+#prt,#prt td,#prt .tx,#fitm{font-family:"HuninnWeb","Noto Sans TC",sans-serif}
 @media print{
+#prt,#prt td,#prt .tx{font-family:"HuninnWeb",sans-serif!important}
 #ov{display:none!important}
 .g,.th,#doms,.box{display:none!important}
 #prt{display:block}
@@ -49,11 +53,11 @@ button.b{border:1px solid #bbb;background:#fff;border-radius:999px;padding:6px 1
 #prt .c{text-align:center}#prt .s{font-size:11pt;font-weight:400}#prt .c b{font-size:14pt}
 #prt .tt{vertical-align:top;padding:1.2mm 1.8mm;white-space:normal}
 #prt .tx{white-space:pre-wrap;word-break:break-all;line-height:1.22;overflow:hidden}
-#prt .tx.hol{display:flex;align-items:center;justify-content:center;text-align:center;font-size:18pt;font-weight:bold;line-height:1.6;color:#000}
-#prt .dm .tx{height:33.5mm}#prt .rf .tx{height:19mm}#prt .fb .tx{height:11mm}
+#prt .tx.hol{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.6;color:#000}
+#prt .dm .tx{height:33.5mm;display:flex;flex-direction:column;justify-content:center}#prt .rf .tx{height:19mm}#prt .fb .tx{height:11mm}
 #prt td.pp{padding:0}#prt .pb{height:36mm;position:relative;overflow:hidden}
 #prt .pb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-#prt .sgn{height:9mm;display:flex;align-items:flex-end;font-weight:700;font-size:16pt;padding-bottom:1mm}#tch::placeholder{color:transparent}#mth{font-size:12pt;color:#000;margin:0 0 3px}
+#prt .sgn{height:9mm;display:flex;align-items:flex-end;padding-left:55%;font-weight:700;font-size:16pt;padding-bottom:1mm}#tch::placeholder{color:transparent}#mth{font-size:12pt;color:#000;margin:0 0 3px}
 @page{size:A4;margin:5mm}
 body{background:#fff;font-size:9pt}
 main{padding:0;max-width:none}
@@ -120,6 +124,7 @@ input[type=date]::-webkit-calendar-picker-indicator{display:none}
 <div class="bar"><button class="b p" id="pr">列印／存成 PDF</button><button class="b" id="dw">下載 Word</button><button class="b" id="rf">重新帶入課程</button><button class="b" id="all">清除全部</button></div>
 </main>
 <div id="ov"><div id="sh"></div></div>
+<script>try{document.fonts.load('16px "HuninnWeb"')}catch(e){}</script>
 <script src="curriculum.js?v=20261229a"></script>
 <script src="printpdf.js"></script>
 <script type="text/plain" data-app>
@@ -157,8 +162,8 @@ function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  +'<tr class="f"><td colspan="2"><b>班級</b>　'+E(v("cls"))+'</td><td colspan="2"'+(v("d2")&&v("d2").slice(0,4)!==v("d1").slice(0,4)?' style="font-size:11pt"':'')+'><b>活動日期</b>　'+fd(v("d1"))+(v("d2")?'～'+(v("d2").slice(0,4)===v("d1").slice(0,4)?fd(v("d2")).slice(5):fd(v("d2")).replace(/\/0/g,"/")):'')+'</td></tr>'
  +'<tr class="f"><td colspan="4"><b>引導者</b>　'+E(v("tch"))+'</td></tr>'
  +'<tr class="hd"><td>發展領域</td><td>適性發展活動</td><td colspan="2">活動照片</td></tr>';
- for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt">'+(function(t){var g=t.replace(/【[^】]*】|指標：|教學資源：|放假一天|\s/g,"");if(t.trim()&&!g){var m=t.match(/【([^】]*)】/);return '<div class="tx hol" data-hol="1">'+E((m?m[1]+"\n":"")+"放假一天")+'</div>'}var k=t.split("\n").filter(function(l){return /^\s*(【|指標)/.test(l)}).join("\n");return '<div class="tx" data-w="102" data-h="33.5" data-f="18">'+E(k||t)+'</div>'})(v("t"+i))+'</td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
- h+='<tr class="rf"><td class="c"><b>活動省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="19" data-f="16">'+E(v("ref"))+'</div></td></tr>'
+ for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt">'+(function(t){var g=t.replace(/【[^】]*】|指標：|教學資源：|放假一天|\s/g,"");if(t.trim()&&!g){var m=t.match(/【([^】]*)】/);return '<div class="tx hol" data-hol="1">'+E((m?m[1]+"\n":"")+"放假一天")+'</div>'}var k=t.split("\n").filter(function(l){return /^\s*(【|指標)/.test(l)}).join("\n");return '<div class="tx" data-w="102" data-h="33.5" data-f="14">'+E(k||t)+'</div>'})(v("t"+i))+'</td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
+ h+='<tr class="rf"><td class="c"><b>活動省思</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="19" data-f="20">'+E(v("ref"))+'</div></td></tr>'
  +'<tr class="fb"><td class="c"><b>家長反饋</b></td><td colspan="3" class="tt"><div class="tx" data-w="170" data-h="11" data-f="16">'+E(v("fb"))+'</div><div class="sgn">家長簽名：</div></td></tr></table>';
  P.innerHTML=h;
  P.querySelectorAll(".pp").forEach(function(td){var o=document.querySelector('.ph[data-k="'+td.dataset.p+'"] img');if(o){var im=new Image();im.src=o.src;im.style.objectPosition=o.style.objectPosition||"50% 50%";td.firstChild.appendChild(im)}});
@@ -166,7 +171,7 @@ function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  P.querySelectorAll(".tx:not(.hol)").forEach(function(d){m.style.width=d.dataset.w+"mm";m.textContent=d.textContent;var lim=document.createElement("div");lim.style.height=d.dataset.h+"mm";document.body.appendChild(lim);var H=lim.offsetHeight;lim.remove();
   var pt=+d.dataset.f;while(pt>5.5){m.style.fontSize=pt+"pt";if(m.offsetHeight<=H)break;pt-=0.5}d.style.fontSize=pt+"pt";d.dataset.pt=pt});
  // 五個領域的字級統一用最小的那一格，避免某一週字多時，只有那一格字變小、格式看起來跑掉
- var ds=[].slice.call(P.querySelectorAll('.tr-dm,.dm .tx:not(.hol)')),mn=Math.min.apply(null,ds.map(function(d){return+d.dataset.pt}));ds.forEach(function(d){d.style.fontSize=mn+"pt"})}
+ var ds=[].slice.call(P.querySelectorAll('.tr-dm,.dm .tx:not(.hol)')),mn=Math.min.apply(null,ds.map(function(d){return+d.dataset.pt}));ds.forEach(function(d){d.style.fontSize=mn+"pt"});P.querySelectorAll('.dm .tx.hol').forEach(function(d){d.style.fontSize=(isFinite(mn)?mn:14)+"pt"})}
 window.addEventListener("beforeprint",function(){try{syncPt();buildPrt()}catch(e){}});
 var GK={"嫩芽班（0–11 個月）":"s1","花曦班（12–20 個月）":"h2","晴空班（21–36 個月）":"q","0–3 個月":"s1","4–6 個月":"s2","7–12 個月":"h1","13–18 個月":"h2","19–24 個月":"q"};
 ["kid","cls","tch","d1","d2"].forEach(function(k){if(!S.f[k]&&Q.get(k))S.f[k]=Q.get(k)});
