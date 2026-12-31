@@ -768,7 +768,7 @@ function buildPrt(){var P=document.getElementById("prt");if(!P)return;
  var v=function(k){var e=document.querySelector('[data-k="'+k+'"]');return e?e.value:""},E=function(t){return String(t||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})},fd=function(d){return d?d.replace(/-/g,"/"):""};
  var h='<table><colgroup><col style="width:13%"><col style="width:47%"><col style="width:20%"><col style="width:20%"></colgroup>'
  +'<tr class="f"><td colspan="2"><b>幼兒</b>　'+E(v("kid"))+'</td><td colspan="2"><b>年齡層</b>　'+E(v("age"))+'</td></tr>'
- +'<tr class="f"><td colspan="2"><b>班級</b>　'+E(v("cls"))+'</td><td colspan="2"><b>活動日期</b>　'+fd(v("d1"))+(v("d2")?'～'+(v("d2").slice(0,4)===v("d1").slice(0,4)?fd(v("d2")).slice(5):fd(v("d2"))):'')+'</td></tr>'
+ +'<tr class="f"><td colspan="2"><b>班級</b>　'+E(v("cls"))+'</td><td colspan="2"'+(v("d2")&&v("d2").slice(0,4)!==v("d1").slice(0,4)?' style="font-size:11pt"':'')+'><b>活動日期</b>　'+fd(v("d1"))+(v("d2")?'～'+(v("d2").slice(0,4)===v("d1").slice(0,4)?fd(v("d2")).slice(5):fd(v("d2")).replace(/\/0/g,"/")):'')+'</td></tr>'
  +'<tr class="f"><td colspan="4"><b>引導者</b>　'+E(v("tch"))+'</td></tr>'
  +'<tr class="hd"><td>發展領域</td><td>適性發展活動</td><td colspan="2">活動照片</td></tr>';
  for(var i=0;i<5;i++){var dd=document.getElementById("dd"+i);h+='<tr class="dm"><td class="c"><b>'+DM[i]+'</b><br><span class="s">'+E(dd?dd.textContent:"")+'</span></td><td class="tt"><div class="tx" data-w="90" data-h="33.5" data-f="16">'+E(v("t"+i))+'</div></td><td class="pp" data-p="p'+i+'a"><div class="pb"></div></td><td class="pp" data-p="p'+i+'b"><div class="pb"></div></td></tr>'}
